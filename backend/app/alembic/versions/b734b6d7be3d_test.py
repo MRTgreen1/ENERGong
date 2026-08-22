@@ -1,7 +1,7 @@
 """test
 
 Revision ID: b734b6d7be3d
-Revises: 
+Revises:
 Create Date: 2026-06-13 23:10:23.179849
 
 """

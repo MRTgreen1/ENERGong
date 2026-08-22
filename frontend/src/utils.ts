@@ -29,3 +29,19 @@ export const getInitials = (name: string): string => {
     .join("")
     .toUpperCase()
 }
+
+export const formatKwh = (value: string | number): string =>
+  `${Number(value).toLocaleString(undefined, { maximumFractionDigits: 2 })} kWh`
+
+export const formatPrice = (value: string | number): string =>
+  Number(value).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  })
+
+export const formatDate = (value: string): string =>
+  new Date(value).toLocaleDateString(undefined, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  })

@@ -55,3 +55,9 @@ def get_current_active_superuser(current_user: CurrentUser) -> User:
             status_code=403, detail="The user doesn't have enough privileges"
         )
     return current_user
+
+
+def get_current_energy_bank_reviewer(current_user: CurrentUser) -> User:
+    if not (current_user.is_energy_bank or current_user.is_superuser):
+        raise HTTPException(status_code=403, detail="Energy Bank access required")
+    return current_user

@@ -3,7 +3,109 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, PrivateCreateUserData, PrivateCreateUserResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { DashboardReadDashboardResponse, EnergyBankCreateEnergyBankRequestData, EnergyBankCreateEnergyBankRequestResponse, EnergyBankReadEnergyBankRequestData, EnergyBankReadEnergyBankRequestResponse, EnergyBankReadUserEnergyBankRequestsData, EnergyBankReadUserEnergyBankRequestsResponse, GridSellToGridData, GridSellToGridResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MarketplaceListListingsData, MarketplaceListListingsResponse, MarketplaceReadListingData, MarketplaceReadListingResponse, MarketplaceCreateListingData, MarketplaceCreateListingResponse, MarketplaceCancelListingData, MarketplaceCancelListingResponse, NgoListPendingRequestsResponse, NgoApproveRequestData, NgoApproveRequestResponse, NgoRejectRequestData, NgoRejectRequestResponse, PricingReadReferencePriceResponse, PricingReadPriceBandResponse, PrivateCreateUserData, PrivateCreateUserResponse, TransactionsCreateTransactionData, TransactionsCreateTransactionResponse, TransactionsReadTransactionData, TransactionsReadTransactionResponse, TransactionsReadUserTransactionsData, TransactionsReadUserTransactionsResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+
+export class DashboardService {
+    /**
+     * Read Dashboard
+     * Generation/usage, surplus/deficit, tradeable energy, balance, active
+     * listings, and recent transactions for the logged-in user.
+     * @returns DashboardSummary Successful Response
+     * @throws ApiError
+     */
+    public static readDashboard(): CancelablePromise<DashboardReadDashboardResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/dashboard'
+        });
+    }
+}
+
+export class EnergyBankService {
+    /**
+     * Create Energy Bank Request
+     * Request support from the Energy Bank when no suitable marketplace supply exists.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns EnergyRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static createEnergyBankRequest(data: EnergyBankCreateEnergyBankRequestData): CancelablePromise<EnergyBankCreateEnergyBankRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/energy-bank/requests',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Energy Bank Request
+     * Get a single Energy Bank request you made (or any, if reviewer/superuser).
+     * @param data The data for the request.
+     * @param data.requestId
+     * @returns EnergyRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static readEnergyBankRequest(data: EnergyBankReadEnergyBankRequestData): CancelablePromise<EnergyBankReadEnergyBankRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/energy-bank/requests/{request_id}',
+            path: {
+                request_id: data.requestId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read User Energy Bank Requests
+     * A user's own Energy Bank requests (self, reviewer, or superuser only).
+     * @param data The data for the request.
+     * @param data.userId
+     * @returns EnergyRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static readUserEnergyBankRequests(data: EnergyBankReadUserEnergyBankRequestsData): CancelablePromise<EnergyBankReadUserEnergyBankRequestsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/users/{user_id}/energy-bank/requests',
+            path: {
+                user_id: data.userId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class GridService {
+    /**
+     * Sell To Grid
+     * Notional sale of surplus energy to the grid (not a real electricity settlement).
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns TransactionPublic Successful Response
+     * @throws ApiError
+     */
+    public static sellToGrid(data: GridSellToGridData): CancelablePromise<GridSellToGridResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/grid/sell',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
 
 export class LoginService {
     /**
@@ -102,6 +204,179 @@ export class LoginService {
     }
 }
 
+export class MarketplaceService {
+    /**
+     * List Listings
+     * Browse active marketplace listings.
+     * @param data The data for the request.
+     * @param data.skip
+     * @param data.limit
+     * @returns EnergyListingPublic Successful Response
+     * @throws ApiError
+     */
+    public static listListings(data: MarketplaceListListingsData = {}): CancelablePromise<MarketplaceListListingsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/marketplace',
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Listing
+     * Get a single listing.
+     * @param data The data for the request.
+     * @param data.listingId
+     * @returns EnergyListingPublic Successful Response
+     * @throws ApiError
+     */
+    public static readListing(data: MarketplaceReadListingData): CancelablePromise<MarketplaceReadListingResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/marketplace/{listing_id}',
+            path: {
+                listing_id: data.listingId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Create Listing
+     * List surplus (or, for BATTERY peer type, stored) energy for sale.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns EnergyListingPublic Successful Response
+     * @throws ApiError
+     */
+    public static createListing(data: MarketplaceCreateListingData): CancelablePromise<MarketplaceCreateListingResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/marketplace/listings',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Cancel Listing
+     * Cancel your own listing.
+     * @param data The data for the request.
+     * @param data.listingId
+     * @returns Message Successful Response
+     * @throws ApiError
+     */
+    public static cancelListing(data: MarketplaceCancelListingData): CancelablePromise<MarketplaceCancelListingResponse> {
+        return __request(OpenAPI, {
+            method: 'DELETE',
+            url: '/api/v1/marketplace/listings/{listing_id}',
+            path: {
+                listing_id: data.listingId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class NgoService {
+    /**
+     * List Pending Requests
+     * The Energy Bank review queue (pending requests only).
+     * @returns EnergyRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static listPendingRequests(): CancelablePromise<NgoListPendingRequestsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/ngo/requests'
+        });
+    }
+    
+    /**
+     * Approve Request
+     * @param data The data for the request.
+     * @param data.requestId
+     * @returns EnergyRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static approveRequest(data: NgoApproveRequestData): CancelablePromise<NgoApproveRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/ngo/requests/{request_id}/approve',
+            path: {
+                request_id: data.requestId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Reject Request
+     * @param data The data for the request.
+     * @param data.requestId
+     * @param data.requestBody
+     * @returns EnergyRequestPublic Successful Response
+     * @throws ApiError
+     */
+    public static rejectRequest(data: NgoRejectRequestData): CancelablePromise<NgoRejectRequestResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/ngo/requests/{request_id}/reject',
+            path: {
+                request_id: data.requestId
+            },
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class PricingService {
+    /**
+     * Read Reference Price
+     * The reference price per kWh used to validate listing/grid-sale prices.
+     * @returns PricingReference Successful Response
+     * @throws ApiError
+     */
+    public static readReferencePrice(): CancelablePromise<PricingReadReferencePriceResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/pricing/reference'
+        });
+    }
+    
+    /**
+     * Read Price Band
+     * The allowed price-per-kWh band around the reference price.
+     * @returns PricingBand Successful Response
+     * @throws ApiError
+     */
+    public static readPriceBand(): CancelablePromise<PricingReadPriceBandResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/pricing/band'
+        });
+    }
+}
+
 export class PrivateService {
     /**
      * Create User
@@ -117,6 +392,76 @@ export class PrivateService {
             url: '/api/v1/private/users/',
             body: data.requestBody,
             mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class TransactionsService {
+    /**
+     * Create Transaction
+     * Buy some (or all) of a listing's remaining energy.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns TransactionPublic Successful Response
+     * @throws ApiError
+     */
+    public static createTransaction(data: TransactionsCreateTransactionData): CancelablePromise<TransactionsCreateTransactionResponse> {
+        return __request(OpenAPI, {
+            method: 'POST',
+            url: '/api/v1/transactions',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read Transaction
+     * Get a single transaction you're party to.
+     * @param data The data for the request.
+     * @param data.transactionId
+     * @returns TransactionPublic Successful Response
+     * @throws ApiError
+     */
+    public static readTransaction(data: TransactionsReadTransactionData): CancelablePromise<TransactionsReadTransactionResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/transactions/{transaction_id}',
+            path: {
+                transaction_id: data.transactionId
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+    
+    /**
+     * Read User Transactions
+     * A user's transaction history, as buyer or seller (self or superuser only).
+     * @param data The data for the request.
+     * @param data.userId
+     * @param data.skip
+     * @param data.limit
+     * @returns TransactionPublic Successful Response
+     * @throws ApiError
+     */
+    public static readUserTransactions(data: TransactionsReadUserTransactionsData): CancelablePromise<TransactionsReadUserTransactionsResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/users/{user_id}/transactions',
+            path: {
+                user_id: data.userId
+            },
+            query: {
+                skip: data.skip,
+                limit: data.limit
+            },
             errors: {
                 422: 'Validation Error'
             }

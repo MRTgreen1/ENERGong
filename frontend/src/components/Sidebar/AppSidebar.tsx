@@ -1,5 +1,12 @@
 import { Link as RouterLink } from "@tanstack/react-router"
-import { Home, Users } from "lucide-react"
+import {
+  Landmark,
+  LayoutGrid,
+  Receipt,
+  ShoppingCart,
+  Users,
+  Zap,
+} from "lucide-react"
 
 import { SidebarAppearance } from "@/components/Common/Appearance"
 import { Logo } from "@/components/Common/Logo"
@@ -15,9 +22,29 @@ import { User } from "./User"
 
 const baseItems: Item[] = [
   {
-    icon: Home,
+    icon: LayoutGrid,
     title: "Dashboard",
     path: "/dashboard",
+  },
+  {
+    icon: ShoppingCart,
+    title: "Marketplace",
+    path: "/marketplace",
+  },
+  {
+    icon: Zap,
+    title: "My Energy",
+    path: "/my-energy",
+  },
+  {
+    icon: Receipt,
+    title: "Transactions",
+    path: "/transactions",
+  },
+  {
+    icon: Landmark,
+    title: "Energy Bank",
+    path: "/energy-bank",
   },
 ]
 
