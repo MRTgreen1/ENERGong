@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npx tsc --noEmit -p tsconfig.json 2>&1)",
+      "PowerShell(npm run lint 2>&1)",
+      "PowerShell(npx prettier --write src/lib/energy.ts src/components/energy/SuburbMap.tsx src/components/energy/FairAccess.tsx src/components/energy/market.tsx src/components/energy/MyListings.tsx src/routes/marketplace.tsx src/routes/bank.tsx src/routes/settings.tsx)",
+      "Bash(command -v chromium-cli)",
+      "Bash(where chromium-cli *)",
+      "Bash(echo \"exit:$?\")",
+      "Bash(sleep 6; cat \"C:\\\\Users\\\\g7031\\\\AppData\\\\Local\\\\Temp\\\\claude\\\\c--Users-g7031-OneDrive-Desktop-frontEndFinal\\\\daec2ae3-9ffe-43aa-ad00-c97c690414f1\\\\tasks\\\\bxr7qxqqw.output\" 2>/dev/null || cat /tmp/energong-dev.log)",
+      "Read(//tmp/**)",
+      "Bash(netstat -ano)",
+      "Bash(taskkill //F //PID 34408)",
+      "Bash(taskkill //F //PID 36692)"
+    ]
+  }
+}
