@@ -15,8 +15,8 @@ const STATUS_STYLES: Record<string, { label: string; variant: BadgeVariant }> =
     APPROVED: { label: "Approved", variant: "success" },
     REJECTED: { label: "Rejected", variant: "destructive" },
     LOW: { label: "Low", variant: "outline" },
-    MEDIUM: { label: "Medium", variant: "secondary" },
-    HIGH: { label: "High", variant: "warning" },
+    MEDIUM: { label: "Medium", variant: "warning" },
+    HIGH: { label: "High", variant: "destructive" },
   }
 
 interface StatusBadgeProps {

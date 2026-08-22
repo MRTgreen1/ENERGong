@@ -78,7 +78,7 @@ function ChartTooltip({
   }))
 
   return (
-    <div className="rounded-md border bg-popover px-3 py-2 text-sm shadow-md">
+    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-sm shadow-[var(--shadow-lift)]">
       <p className="mb-1.5 font-medium text-popover-foreground">{label}</p>
       <div className="flex flex-col gap-1">
         {rows.map((row) => (

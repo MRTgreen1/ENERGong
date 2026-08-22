@@ -136,7 +136,7 @@ function DashboardContent() {
         </CardContent>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle>Production vs Usage</CardTitle>
@@ -184,7 +184,7 @@ function DashboardContent() {
         />
       </Reveal>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader>
             <CardTitle>Your active listings</CardTitle>
@@ -278,10 +278,10 @@ function Dashboard() {
         <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
           Your dashboard
         </p>
-        <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+        <h1 className="mt-2 font-display text-4xl font-extrabold leading-[0.95] tracking-tight md:text-5xl">
           Hi, {currentUser?.full_name || currentUser?.email}
         </h1>
-        <p className="mt-3 text-sm text-muted-foreground">
+        <p className="mt-3 max-w-xl text-sm text-muted-foreground">
           Here's how your energy is looking today
         </p>
         <LocalContextLine />
