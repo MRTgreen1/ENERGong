@@ -1,5 +1,6 @@
 import secrets
 import warnings
+from decimal import Decimal
 from typing import Annotated, Any, Literal
 
 from pydantic import (
@@ -112,6 +113,20 @@ class Settings(BaseSettings):
         )
 
         return self
+
+    # ── EnerGong pricing ────────────────────────────────────────────────────
+    REFERENCE_ENERGY_PRICE: Decimal = Decimal("0.10")
+    PRICE_BAND_PERCENTAGE: Decimal = Decimal("0.20")
+    NETWORK_FEE: Decimal = Decimal("0.05")
+
+    # ── EnerGong energy provider ────────────────────────────────────────────
+    # "mock" (default, no external calls) or "localvolts". Core EnerGong
+    # functionality must work with the mock provider alone.
+    ENERGY_PROVIDER: Literal["mock", "localvolts"] = "mock"
+    LOCALVOLTS_BASE_URL: str = "https://api.localvolts.com"
+    LOCALVOLTS_API_KEY: str | None = None
+    LOCALVOLTS_PARTNER_ID: str | None = None
+    LOCALVOLTS_TIMEOUT_SECONDS: float = 5.0
 
 
 settings = Settings()  # type: ignore
