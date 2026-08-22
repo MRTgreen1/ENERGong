@@ -57,6 +57,342 @@ export const Body_login_login_access_tokenSchema = {
     title: 'Body_login-login_access_token'
 } as const;
 
+export const DashboardSummarySchema = {
+    properties: {
+        generation_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Generation Kwh'
+        },
+        export_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Export Kwh'
+        },
+        usage_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Usage Kwh'
+        },
+        import_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Import Kwh'
+        },
+        surplus_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Surplus Kwh'
+        },
+        deficit_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Deficit Kwh'
+        },
+        available_energy_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Available Energy Kwh'
+        },
+        energy_balance_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Energy Balance Kwh'
+        },
+        active_listings: {
+            items: {
+                '$ref': '#/components/schemas/EnergyListingPublic'
+            },
+            type: 'array',
+            title: 'Active Listings'
+        },
+        recent_transactions: {
+            items: {
+                '$ref': '#/components/schemas/TransactionPublic'
+            },
+            type: 'array',
+            title: 'Recent Transactions'
+        },
+        stored_energy_kwh: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Stored Energy Kwh'
+        },
+        available_stored_energy_kwh: {
+            anyOf: [
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Available Stored Energy Kwh'
+        }
+    },
+    type: 'object',
+    required: ['generation_kwh', 'export_kwh', 'usage_kwh', 'import_kwh', 'surplus_kwh', 'deficit_kwh', 'available_energy_kwh', 'energy_balance_kwh', 'active_listings', 'recent_transactions'],
+    title: 'DashboardSummary'
+} as const;
+
+export const EnergyListingCreateSchema = {
+    properties: {
+        amount_kwh: {
+            anyOf: [
+                {
+                    type: 'number',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Amount Kwh'
+        },
+        price_per_kwh: {
+            anyOf: [
+                {
+                    type: 'number',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Price Per Kwh'
+        },
+        peer_type: {
+            '$ref': '#/components/schemas/PeerType'
+        },
+        postcode: {
+            type: 'string',
+            maxLength: 100,
+            title: 'Postcode'
+        }
+    },
+    type: 'object',
+    required: ['amount_kwh', 'price_per_kwh', 'peer_type', 'postcode'],
+    title: 'EnergyListingCreate'
+} as const;
+
+export const EnergyListingPublicSchema = {
+    properties: {
+        seller_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Seller Id'
+        },
+        amount_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Amount Kwh'
+        },
+        remaining_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Remaining Kwh'
+        },
+        price_per_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Price Per Kwh'
+        },
+        peer_type: {
+            '$ref': '#/components/schemas/PeerType'
+        },
+        postcode: {
+            type: 'string',
+            maxLength: 100,
+            title: 'Postcode'
+        },
+        status: {
+            '$ref': '#/components/schemas/ListingStatus',
+            default: 'ACTIVE'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['seller_id', 'amount_kwh', 'remaining_kwh', 'price_per_kwh', 'peer_type', 'postcode', 'id', 'created_at'],
+    title: 'EnergyListingPublic'
+} as const;
+
+export const EnergyRequestCreateSchema = {
+    properties: {
+        amount_kwh: {
+            anyOf: [
+                {
+                    type: 'number',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Amount Kwh'
+        },
+        purpose: {
+            type: 'string',
+            maxLength: 500,
+            title: 'Purpose'
+        },
+        urgency: {
+            '$ref': '#/components/schemas/RequestUrgency'
+        }
+    },
+    type: 'object',
+    required: ['amount_kwh', 'purpose', 'urgency'],
+    title: 'EnergyRequestCreate'
+} as const;
+
+export const EnergyRequestPublicSchema = {
+    properties: {
+        requester_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Requester Id'
+        },
+        amount_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Amount Kwh'
+        },
+        purpose: {
+            type: 'string',
+            maxLength: 500,
+            title: 'Purpose'
+        },
+        urgency: {
+            '$ref': '#/components/schemas/RequestUrgency'
+        },
+        status: {
+            '$ref': '#/components/schemas/EnergyRequestStatus',
+            default: 'PENDING'
+        },
+        reviewer_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reviewer Id'
+        },
+        reviewed_at: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'date-time'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Reviewed At'
+        },
+        rejection_reason: {
+            anyOf: [
+                {
+                    type: 'string',
+                    maxLength: 500
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Rejection Reason'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['requester_id', 'amount_kwh', 'purpose', 'urgency', 'id', 'created_at'],
+    title: 'EnergyRequestPublic'
+} as const;
+
+export const EnergyRequestRejectBodySchema = {
+    properties: {
+        rejection_reason: {
+            type: 'string',
+            maxLength: 500,
+            title: 'Rejection Reason'
+        }
+    },
+    type: 'object',
+    required: ['rejection_reason'],
+    title: 'EnergyRequestRejectBody'
+} as const;
+
+export const EnergyRequestStatusSchema = {
+    type: 'string',
+    enum: ['PENDING', 'APPROVED', 'REJECTED'],
+    title: 'EnergyRequestStatus'
+} as const;
+
+export const GridSaleCreateSchema = {
+    properties: {
+        amount_kwh: {
+            anyOf: [
+                {
+                    type: 'number',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Amount Kwh'
+        },
+        price_per_kwh: {
+            anyOf: [
+                {
+                    type: 'number',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Price Per Kwh'
+        }
+    },
+    type: 'object',
+    required: ['amount_kwh', 'price_per_kwh'],
+    title: 'GridSaleCreate'
+} as const;
+
 export const HTTPValidationErrorSchema = {
     properties: {
         detail: {
@@ -69,6 +405,12 @@ export const HTTPValidationErrorSchema = {
     },
     type: 'object',
     title: 'HTTPValidationError'
+} as const;
+
+export const ListingStatusSchema = {
+    type: 'string',
+    enum: ['ACTIVE', 'PARTIALLY_FILLED', 'SOLD', 'CANCELLED'],
+    title: 'ListingStatus'
 } as const;
 
 export const MessageSchema = {
@@ -101,6 +443,43 @@ export const NewPasswordSchema = {
     title: 'NewPassword'
 } as const;
 
+export const PeerTypeSchema = {
+    type: 'string',
+    enum: ['RESIDENTIAL', 'COMMERCIAL', 'INDUSTRIAL', 'BATTERY'],
+    title: 'PeerType'
+} as const;
+
+export const PricingBandSchema = {
+    properties: {
+        minimum_price_per_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Minimum Price Per Kwh'
+        },
+        maximum_price_per_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Maximum Price Per Kwh'
+        }
+    },
+    type: 'object',
+    required: ['minimum_price_per_kwh', 'maximum_price_per_kwh'],
+    title: 'PricingBand'
+} as const;
+
+export const PricingReferenceSchema = {
+    properties: {
+        reference_price_per_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Reference Price Per Kwh'
+        }
+    },
+    type: 'object',
+    required: ['reference_price_per_kwh'],
+    title: 'PricingReference'
+} as const;
+
 export const PrivateUserCreateSchema = {
     properties: {
         email: {
@@ -126,6 +505,39 @@ export const PrivateUserCreateSchema = {
     title: 'PrivateUserCreate'
 } as const;
 
+export const PurchaseRequestSchema = {
+    properties: {
+        listing_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Listing Id'
+        },
+        amount_kwh: {
+            anyOf: [
+                {
+                    type: 'number',
+                    exclusiveMinimum: 0
+                },
+                {
+                    type: 'string',
+                    pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$'
+                }
+            ],
+            title: 'Amount Kwh'
+        }
+    },
+    type: 'object',
+    required: ['listing_id', 'amount_kwh'],
+    title: 'PurchaseRequest',
+    description: 'Body for POST /transactions — buy some (or all) of a listing.'
+} as const;
+
+export const RequestUrgencySchema = {
+    type: 'string',
+    enum: ['LOW', 'MEDIUM', 'HIGH'],
+    title: 'RequestUrgency'
+} as const;
+
 export const TokenSchema = {
     properties: {
         access_token: {
@@ -141,6 +553,97 @@ export const TokenSchema = {
     type: 'object',
     required: ['access_token'],
     title: 'Token'
+} as const;
+
+export const TransactionPublicSchema = {
+    properties: {
+        buyer_id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Buyer Id'
+        },
+        seller_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Seller Id'
+        },
+        listing_id: {
+            anyOf: [
+                {
+                    type: 'string',
+                    format: 'uuid'
+                },
+                {
+                    type: 'null'
+                }
+            ],
+            title: 'Listing Id'
+        },
+        transaction_type: {
+            '$ref': '#/components/schemas/TransactionType'
+        },
+        amount_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Amount Kwh'
+        },
+        price_per_kwh: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Price Per Kwh'
+        },
+        energy_cost: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Energy Cost'
+        },
+        network_fee: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Network Fee'
+        },
+        total: {
+            type: 'string',
+            pattern: '^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$',
+            title: 'Total'
+        },
+        status: {
+            '$ref': '#/components/schemas/TransactionStatus',
+            default: 'COMPLETED'
+        },
+        id: {
+            type: 'string',
+            format: 'uuid',
+            title: 'Id'
+        },
+        created_at: {
+            type: 'string',
+            format: 'date-time',
+            title: 'Created At'
+        }
+    },
+    type: 'object',
+    required: ['buyer_id', 'transaction_type', 'amount_kwh', 'price_per_kwh', 'energy_cost', 'network_fee', 'total', 'id', 'created_at'],
+    title: 'TransactionPublic'
+} as const;
+
+export const TransactionStatusSchema = {
+    type: 'string',
+    enum: ['PENDING', 'COMPLETED', 'FAILED'],
+    title: 'TransactionStatus'
+} as const;
+
+export const TransactionTypeSchema = {
+    type: 'string',
+    enum: ['PEER_TRADE', 'GRID_SALE'],
+    title: 'TransactionType'
 } as const;
 
 export const UpdatePasswordSchema = {
@@ -179,6 +682,11 @@ export const UserCreateSchema = {
         is_superuser: {
             type: 'boolean',
             title: 'Is Superuser',
+            default: false
+        },
+        is_energy_bank: {
+            type: 'boolean',
+            title: 'Is Energy Bank',
             default: false
         },
         full_name: {
@@ -221,6 +729,11 @@ export const UserPublicSchema = {
         is_superuser: {
             type: 'boolean',
             title: 'Is Superuser',
+            default: false
+        },
+        is_energy_bank: {
+            type: 'boolean',
+            title: 'Is Energy Bank',
             default: false
         },
         full_name: {
@@ -313,6 +826,11 @@ export const UserUpdateSchema = {
         is_superuser: {
             type: 'boolean',
             title: 'Is Superuser',
+            default: false
+        },
+        is_energy_bank: {
+            type: 'boolean',
+            title: 'Is Energy Bank',
             default: false
         },
         full_name: {
