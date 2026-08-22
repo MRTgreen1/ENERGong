@@ -50,6 +50,34 @@ def cancel_listing(*, session: Session, listing: EnergyListing) -> EnergyListing
     return listing
 
 
+def list_active_listings_for_seller(
+    *, session: Session, seller_id: uuid.UUID
+) -> list[EnergyListing]:
+    statement = (
+        select(EnergyListing)
+        .where(
+            EnergyListing.seller_id == seller_id,
+            col(EnergyListing.status).in_(_ACTIVE_STATUSES),
+        )
+        .order_by(col(EnergyListing.created_at).desc())
+    )
+    return list(session.exec(statement).all())
+
+
+def find_suitable_listings(
+    *, session: Session, amount_kwh: Decimal, postcode: str | None = None
+) -> list[EnergyListing]:
+    """Active listings that alone could cover amount_kwh, cheapest first."""
+    statement = select(EnergyListing).where(
+        col(EnergyListing.status).in_(_ACTIVE_STATUSES),
+        EnergyListing.remaining_kwh >= amount_kwh,
+    )
+    if postcode:
+        statement = statement.where(EnergyListing.postcode == postcode)
+    statement = statement.order_by(col(EnergyListing.price_per_kwh).asc())
+    return list(session.exec(statement).all())
+
+
 def sum_active_remaining_kwh(
     *, session: Session, seller_id: uuid.UUID, battery: bool
 ) -> Decimal:
