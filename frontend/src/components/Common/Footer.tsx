@@ -1,15 +1,10 @@
-import { FaGithub, FaLinkedinIn } from "react-icons/fa"
+import { FaGithub } from "react-icons/fa"
 
 const socialLinks = [
   {
     icon: FaGithub,
-    href: "https://github.com/Wong-WeiJun",
+    href: "https://github.com/MRTgreen1/ENERGong",
     label: "GitHub",
-  },
-  {
-    icon: FaLinkedinIn,
-    href: "https://www.linkedin.com/in/wei-jun-wong-507069357/",
-    label: "LinkedIn",
   },
 ]
 

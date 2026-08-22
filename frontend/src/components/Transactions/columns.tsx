@@ -18,13 +18,21 @@ export const columns: ColumnDef<TransactionPublic>[] = [
   {
     accessorKey: "transaction_type",
     header: "Type",
-    cell: ({ row }) => (
-      <Badge variant="secondary">
-        {row.original.transaction_type === "PEER_TRADE"
-          ? "Peer trade"
-          : "Grid sale"}
-      </Badge>
-    ),
+    cell: ({ row }) => {
+      const isPeerTrade = row.original.transaction_type === "PEER_TRADE"
+      return (
+        <Badge
+          variant="outline"
+          className={
+            isPeerTrade
+              ? "border-transparent bg-primary/12 font-bold text-primary"
+              : "border-transparent bg-solar/15 font-bold text-solar"
+          }
+        >
+          {isPeerTrade ? "Peer trade" : "Grid sale"}
+        </Badge>
+      )
+    },
   },
   {
     accessorKey: "amount_kwh",

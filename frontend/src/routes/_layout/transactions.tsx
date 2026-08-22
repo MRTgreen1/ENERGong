@@ -8,6 +8,7 @@ import {
   UsersService,
 } from "@/client"
 import { DataTable } from "@/components/Common/DataTable"
+import { PageHead } from "@/components/Common/PageHead"
 import PendingTransactions from "@/components/Pending/PendingTransactions"
 import { columns } from "@/components/Transactions/columns"
 import { TransactionDetailSheet } from "@/components/Transactions/TransactionDetailSheet"
@@ -37,7 +38,7 @@ function TransactionsTableContent() {
 
   if (transactions.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed py-16 text-center text-sm text-muted-foreground">
+      <p className="rounded-2xl border border-dashed py-16 text-center text-sm text-muted-foreground">
         No transactions yet — buy or sell energy to see your history here.
       </p>
     )
@@ -70,12 +71,11 @@ function TransactionsTable() {
 function Transactions() {
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">Transactions</h1>
-        <p className="text-muted-foreground">
-          Your full history of trades and grid sales
-        </p>
-      </div>
+      <PageHead
+        eyebrow="Your ledger"
+        title="Transactions"
+        sub="Your full history of trades and grid sales."
+      />
       <TransactionsTable />
     </div>
   )

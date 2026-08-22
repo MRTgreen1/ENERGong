@@ -18,13 +18,17 @@ export function BatteryStorageCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-normal text-muted-foreground">
-          <BatteryCharging className="size-4 text-success" />
+          <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-success/15 text-success">
+            <BatteryCharging className="size-3.5" />
+          </span>
           Battery storage
         </CardTitle>
       </CardHeader>
       <CardContent className="flex flex-col gap-3">
         <div>
-          <span className="text-2xl font-semibold">{formatKwh(storedKwh)}</span>
+          <span className="font-display text-2xl font-extrabold tabular-nums">
+            {formatKwh(storedKwh)}
+          </span>
           <span className="ml-1 text-sm text-muted-foreground">available</span>
         </div>
         <div className="h-2 w-full overflow-hidden rounded-full bg-muted">

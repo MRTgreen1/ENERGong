@@ -57,10 +57,13 @@ export function AppSidebar() {
 
   return (
     <Sidebar collapsible="icon">
-      <SidebarHeader className="px-4 py-6 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
+      <SidebarHeader className="gap-3 px-4 py-6 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:items-center">
         <RouterLink to="/dashboard">
           <Logo variant="responsive" asLink={false} />
         </RouterLink>
+        <p className="px-0.5 text-[10px] font-bold tracking-[0.18em] text-muted-foreground group-data-[collapsible=icon]:hidden">
+          WOLLONGONG COMMUNITY
+        </p>
       </SidebarHeader>
       <SidebarContent>
         <Main items={items} />

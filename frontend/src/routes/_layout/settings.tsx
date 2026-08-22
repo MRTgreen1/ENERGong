@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router"
 
+import { PageHead } from "@/components/Common/PageHead"
 import ChangePassword from "@/components/UserSettings/ChangePassword"
 import CommunityProfile from "@/components/UserSettings/CommunityProfile"
 import DeleteAccount from "@/components/UserSettings/DeleteAccount"
@@ -38,12 +39,11 @@ function UserSettings() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight">User Settings</h1>
-        <p className="text-muted-foreground">
-          Manage your account settings and preferences
-        </p>
-      </div>
+      <PageHead
+        eyebrow="Your account"
+        title="Settings"
+        sub="Manage your account settings and preferences."
+      />
 
       <Tabs defaultValue="my-profile">
         <TabsList>

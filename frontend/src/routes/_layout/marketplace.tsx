@@ -4,6 +4,7 @@ import { PackageSearch } from "lucide-react"
 import { Suspense, useMemo, useState } from "react"
 
 import { MarketplaceService } from "@/client"
+import { PageHead } from "@/components/Common/PageHead"
 import BuyListingDialog from "@/components/Marketplace/BuyListingDialog"
 import CreateListing from "@/components/Marketplace/CreateListing"
 import {
@@ -38,7 +39,7 @@ export const Route = createFileRoute("/_layout/marketplace")({
 
 function EmptyMarketplace({ filtered }: { filtered: boolean }) {
   return (
-    <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed py-16 text-center">
+    <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed py-16 text-center">
       <PackageSearch className="size-10 text-muted-foreground" />
       <div>
         <p className="font-medium">
@@ -166,15 +167,16 @@ function ListingsContent() {
 function Marketplace() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">Marketplace</h1>
-          <p className="text-muted-foreground">
-            Buy surplus energy from peers, or list your own for sale
-          </p>
-        </div>
-        <CreateListing />
-      </div>
+      <PageHead
+        eyebrow="Community exchange"
+        title={
+          <>
+            Energy <span className="text-gradient-solar">Marketplace</span>
+          </>
+        }
+        sub="Buy surplus energy from peers, or list your own for sale."
+        action={<CreateListing />}
+      />
       <Suspense fallback={<PendingListings />}>
         <ListingsContent />
       </Suspense>

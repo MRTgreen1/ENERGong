@@ -16,7 +16,7 @@ const currentYear = new Date().getFullYear()
 
 function HomePage() {
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="aurora relative flex min-h-svh flex-col">
       {/* Header */}
       <header className="flex items-center justify-between px-6 py-4 md:px-10">
         <Logo variant="full" />
@@ -27,8 +27,11 @@ function HomePage() {
       <main className="flex flex-1 flex-col items-center justify-center px-6 text-center">
         <div className="max-w-2xl space-y-8">
           <div className="space-y-4">
-            <h1 className="text-4xl font-bold tracking-tight sm:text-5xl md:text-6xl">
-              Welcome to <span className="text-primary">EnerGong</span>
+            <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+              Wollongong community exchange
+            </p>
+            <h1 className="font-display text-4xl font-extrabold tracking-tight sm:text-5xl md:text-6xl">
+              Welcome to <span className="text-gradient-solar">EnerGong</span>
             </h1>
             <p className="text-lg text-muted-foreground sm:text-xl">
               Buy and sell local solar and battery energy with your Wollongong
