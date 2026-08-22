@@ -61,3 +61,6 @@ def get_current_energy_bank_reviewer(current_user: CurrentUser) -> User:
     if not (current_user.is_energy_bank or current_user.is_superuser):
         raise HTTPException(status_code=403, detail="Energy Bank access required")
     return current_user
+
+
+EnergyBankReviewer = Annotated[User, Depends(get_current_energy_bank_reviewer)]
