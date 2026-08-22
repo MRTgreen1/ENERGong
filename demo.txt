@@ -46,4 +46,3 @@ Password: replace-me-with-a-strong-password
 What to test: Admin/user management;
 also has reviewer access (superusers
  see the review queue too)
-
