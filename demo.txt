@@ -1,0 +1,48 @@
+Account: Solar seller
+Email: demo-solar@example.com
+Password: demopassword123
+What to test: Dashboard surplus (+11.5
+kWh), Sell Surplus flow, has an
+active 5.0 kWh listing
+──────────────────────────────────────
+Account: Buyer
+Email: demo-buyer@example.com
+Password: demopassword123
+What to test: Deficit view, Buy flow
+(buy from solar/battery/commercial
+listings), has a pending Energy Bank
+ request
+──────────────────────────────────────
+Account: Battery
+Email: demo-battery@example.com
+Password: demopassword123
+What to test: Battery storage card
+(7.0 kWh available, 4.0 listed), has
+ an active battery listing
+──────────────────────────────────────
+Account: Commercial seller
+Email: demo-commercial@example.com
+Password: demopassword123
+What to test: Bigger-surplus seller
+persona (31.0 kWh), active 10.0 kWh
+listing
+──────────────────────────────────────
+Account: Industrial (buyer)
+Email: demo-industrial@example.com
+Password: demopassword123
+What to test: Large deficit (58.0
+kWh), natural buyer persona
+──────────────────────────────────────
+Account: Energy Bank reviewer
+Email: ngo@example.com
+Password: demopassword123
+What to test: Energy Bank review queue
+— approve/reject demo-buyer's
+pending request
+──────────────────────────────────────
+Account: Superuser/admin
+Email: admin@example.com
+Password: replace-me-with-a-strong-password
+What to test: Admin/user management;
+also has reviewer access (superusers
+ see the review queue too)
