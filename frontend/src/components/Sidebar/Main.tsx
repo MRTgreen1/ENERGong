@@ -9,6 +9,7 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { cn } from "@/lib/utils"
 
 export type Item = {
   icon: LucideIcon
@@ -34,7 +35,7 @@ export function Main({ items }: MainProps) {
   return (
     <SidebarGroup>
       <SidebarGroupContent>
-        <SidebarMenu>
+        <SidebarMenu className="gap-1">
           {items.map((item) => {
             const isActive = currentPath === item.path
 
@@ -43,11 +44,35 @@ export function Main({ items }: MainProps) {
                 <SidebarMenuButton
                   tooltip={item.title}
                   isActive={isActive}
+                  size="lg"
                   asChild
                 >
                   <RouterLink to={item.path} onClick={handleMenuClick}>
-                    <item.icon />
-                    <span>{item.title}</span>
+                    <span
+                      className={cn(
+                        "flex size-7 shrink-0 items-center justify-center rounded-md",
+                        isActive && "bg-sidebar-primary/15",
+                      )}
+                    >
+                      <item.icon
+                        className={cn(
+                          "size-4",
+                          isActive
+                            ? "text-sidebar-primary"
+                            : "text-sidebar-foreground",
+                        )}
+                      />
+                    </span>
+                    <span
+                      className={cn(
+                        !isActive && "text-sidebar-foreground font-normal",
+                      )}
+                    >
+                      {item.title}
+                    </span>
+                    {isActive && (
+                      <span className="ml-auto size-1.5 shrink-0 rounded-full bg-sidebar-primary group-data-[collapsible=icon]:hidden" />
+                    )}
                   </RouterLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>

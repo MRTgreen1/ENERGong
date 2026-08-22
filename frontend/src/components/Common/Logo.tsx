@@ -1,11 +1,7 @@
 import { Link } from "@tanstack/react-router"
+import { Zap } from "lucide-react"
 
-import { useTheme } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
-import icon from "/assets/images/fastapi-icon.svg"
-import iconLight from "/assets/images/fastapi-icon-light.svg"
-import logo from "/assets/images/fastapi-logo.svg"
-import logoLight from "/assets/images/fastapi-logo-light.svg"
 
 interface LogoProps {
   variant?: "full" | "icon" | "responsive"
@@ -13,43 +9,46 @@ interface LogoProps {
   asLink?: boolean
 }
 
+const SIZES = {
+  full: { icon: "size-9", text: "text-2xl", gap: "gap-2.5" },
+  icon: { icon: "size-8", text: "", gap: "" },
+  responsive: { icon: "size-7", text: "text-lg", gap: "gap-2" },
+} as const
+
 export function Logo({
   variant = "full",
   className,
   asLink = true,
 }: LogoProps) {
-  const { resolvedTheme } = useTheme()
-  const isDark = resolvedTheme === "dark"
+  const sizes = SIZES[variant]
 
-  const fullLogo = isDark ? logoLight : logo
-  const iconLogo = isDark ? iconLight : icon
+  const mark = (
+    <span
+      className={cn(
+        "flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground",
+        sizes.icon,
+      )}
+    >
+      <Zap className="size-[55%]" fill="currentColor" strokeWidth={1.5} />
+    </span>
+  )
 
   const content =
-    variant === "responsive" ? (
-      <>
-        <img
-          src={fullLogo}
-          alt="FastAPI"
-          className={cn(
-            "h-6 w-auto group-data-[collapsible=icon]:hidden",
-            className,
-          )}
-        />
-        <img
-          src={iconLogo}
-          alt="FastAPI"
-          className={cn(
-            "size-5 hidden group-data-[collapsible=icon]:block",
-            className,
-          )}
-        />
-      </>
+    variant === "icon" ? (
+      <span className={cn("inline-flex", className)}>{mark}</span>
     ) : (
-      <img
-        src={variant === "full" ? fullLogo : iconLogo}
-        alt="FastAPI"
-        className={cn(variant === "full" ? "h-6 w-auto" : "size-5", className)}
-      />
+      <span className={cn("inline-flex items-center", sizes.gap, className)}>
+        {mark}
+        <span
+          className={cn(
+            "font-bold tracking-tight",
+            sizes.text,
+            variant === "responsive" && "group-data-[collapsible=icon]:hidden",
+          )}
+        >
+          EnerGong
+        </span>
+      </span>
     )
 
   if (!asLink) {

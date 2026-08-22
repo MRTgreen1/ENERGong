@@ -9,9 +9,118 @@ export type Body_login_login_access_token = {
     client_secret?: (string | null);
 };
 
+export type CommunityEnergyStats = {
+    energy_traded_kwh: string;
+    households_participating: number;
+    residential_buyers_without_solar: number;
+    battery_energy_shared_kwh: string;
+    energy_bank_requests: number;
+    highest_demand_postcode: (PostcodeActivity | null);
+    highest_supply_postcode: (PostcodeActivity | null);
+};
+
+export type CommunityPriorityReason = 'NO_ROOFTOP_SOLAR' | 'ENERGY_DEFICIT' | 'LOCAL_POSTCODE' | 'COMMUNITY_SOURCE';
+
+export type CommunityPriorityTier = 'HIGH' | 'MEDIUM' | 'STANDARD';
+
+export type DashboardSummary = {
+    generation_kwh: string;
+    export_kwh: string;
+    usage_kwh: string;
+    import_kwh: string;
+    surplus_kwh: string;
+    deficit_kwh: string;
+    available_energy_kwh: string;
+    energy_balance_kwh: string;
+    active_listings: Array<EnergyListingPublic>;
+    recent_transactions: Array<TransactionPublic>;
+    stored_energy_kwh?: (string | null);
+    available_stored_energy_kwh?: (string | null);
+};
+
+export type DataQuality = 'MEASURED' | 'ESTIMATED' | 'MISSING';
+
+export type EnergyListingCreate = {
+    amount_kwh: (number | string);
+    price_per_kwh: (number | string);
+    peer_type: PeerType;
+    postcode: string;
+};
+
+export type EnergyListingPublic = {
+    seller_id: string;
+    amount_kwh: string;
+    remaining_kwh: string;
+    price_per_kwh: string;
+    peer_type: PeerType;
+    postcode: string;
+    status?: ListingStatus;
+    id: string;
+    created_at: string;
+};
+
+export type EnergyReadingPublic = {
+    user_id: string;
+    timestamp: string;
+    generation_kwh: string;
+    usage_kwh: string;
+    import_kwh: string;
+    export_kwh: string;
+    reference_price_per_kwh?: (string | null);
+    source?: EnergyReadingSource;
+    data_quality?: DataQuality;
+    id: string;
+    created_at: string;
+};
+
+export type EnergyReadingSource = 'MOCK' | 'LOCALVOLTS' | 'MANUAL';
+
+export type EnergyRequestCreate = {
+    amount_kwh: (number | string);
+    purpose: string;
+    urgency: RequestUrgency;
+};
+
+export type EnergyRequestPublic = {
+    requester_id: string;
+    amount_kwh: string;
+    purpose: string;
+    urgency: RequestUrgency;
+    status?: EnergyRequestStatus;
+    reviewer_id?: (string | null);
+    reviewed_at?: (string | null);
+    rejection_reason?: (string | null);
+    id: string;
+    created_at: string;
+};
+
+export type EnergyRequestRejectBody = {
+    rejection_reason: string;
+};
+
+export type EnergyRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export type EnergySourceType = 'SOLAR' | 'BATTERY' | 'GRID_ONLY' | 'SOLAR_AND_BATTERY';
+
+export type GridSaleCreate = {
+    amount_kwh: (number | string);
+    price_per_kwh: (number | string);
+};
+
+export type HousingType = 'HOUSE' | 'APARTMENT' | 'TOWNHOUSE' | 'OTHER';
+
 export type HTTPValidationError = {
     detail?: Array<ValidationError>;
 };
+
+export type ListingCommunityPriority = {
+    listing_id: string;
+    score: number;
+    tier: CommunityPriorityTier;
+    reasons: Array<CommunityPriorityReason>;
+};
+
+export type ListingStatus = 'ACTIVE' | 'PARTIALLY_FILLED' | 'SOLD' | 'CANCELLED';
 
 export type Message = {
     message: string;
@@ -22,6 +131,42 @@ export type NewPassword = {
     new_password: string;
 };
 
+export type PeerType = 'RESIDENTIAL' | 'COMMERCIAL' | 'INDUSTRIAL' | 'BATTERY';
+
+export type PostcodeActivity = {
+    postcode: string;
+    total_kwh: string;
+};
+
+export type PostcodeEnergyContext = {
+    postcode: string;
+    period?: string;
+    total_mwh: string;
+    domestic_mwh: string;
+    controlled_load_mwh: string;
+    commercial_mwh: string;
+    industrial_mwh: string;
+    total_customers: number;
+    domestic_customers: number;
+    controlled_load_customers: number;
+    commercial_customers: number;
+    industrial_customers: number;
+    id: string;
+    mwh_per_customer: string;
+    domestic_share: string;
+    commercial_share: string;
+    industrial_share: string;
+};
+
+export type PricingBand = {
+    minimum_price_per_kwh: string;
+    maximum_price_per_kwh: string;
+};
+
+export type PricingReference = {
+    reference_price_per_kwh: string;
+};
+
 export type PrivateUserCreate = {
     email: string;
     password: string;
@@ -29,10 +174,39 @@ export type PrivateUserCreate = {
     is_verified?: boolean;
 };
 
+/**
+ * Body for POST /transactions — buy some (or all) of a listing.
+ */
+export type PurchaseRequest = {
+    listing_id: string;
+    amount_kwh: (number | string);
+};
+
+export type RequestUrgency = 'LOW' | 'MEDIUM' | 'HIGH';
+
 export type Token = {
     access_token: string;
     token_type?: string;
 };
+
+export type TransactionPublic = {
+    buyer_id: string;
+    seller_id?: (string | null);
+    listing_id?: (string | null);
+    transaction_type: TransactionType;
+    amount_kwh: string;
+    price_per_kwh: string;
+    energy_cost: string;
+    network_fee: string;
+    total: string;
+    status?: TransactionStatus;
+    id: string;
+    created_at: string;
+};
+
+export type TransactionStatus = 'PENDING' | 'COMPLETED' | 'FAILED';
+
+export type TransactionType = 'PEER_TRADE' | 'GRID_SALE';
 
 export type UpdatePassword = {
     current_password: string;
@@ -43,14 +217,41 @@ export type UserCreate = {
     email: string;
     is_active?: boolean;
     is_superuser?: boolean;
+    is_energy_bank?: boolean;
     full_name?: (string | null);
     password: string;
+};
+
+export type UserProfileCreate = {
+    postcode: string;
+    suburb: string;
+    housing_type: HousingType;
+    energy_source: EnergySourceType;
+    has_rooftop_solar?: boolean;
+    has_battery?: boolean;
+    preferred_energy_source?: (EnergySourceType | null);
+    willing_to_share_energy?: (boolean | null);
+};
+
+export type UserProfilePublic = {
+    user_id: string;
+    postcode: string;
+    suburb: string;
+    housing_type: HousingType;
+    energy_source: EnergySourceType;
+    has_rooftop_solar?: boolean;
+    has_battery?: boolean;
+    preferred_energy_source?: (EnergySourceType | null);
+    willing_to_share_energy?: (boolean | null);
+    id: string;
+    updated_at: string;
 };
 
 export type UserPublic = {
     email: string;
     is_active?: boolean;
     is_superuser?: boolean;
+    is_energy_bank?: boolean;
     full_name?: (string | null);
     id: string;
     created_at?: (string | null);
@@ -71,6 +272,7 @@ export type UserUpdate = {
     email?: (string | null);
     is_active?: boolean;
     is_superuser?: boolean;
+    is_energy_bank?: boolean;
     full_name?: (string | null);
     password?: (string | null);
 };
@@ -89,6 +291,44 @@ export type ValidationError = {
         [key: string]: unknown;
     };
 };
+
+export type CommunityReadCommunityImpactResponse = (CommunityEnergyStats);
+
+export type CommunityListPostcodesResponse = (Array<PostcodeEnergyContext>);
+
+export type CommunityReadPostcodeData = {
+    postcode: string;
+};
+
+export type CommunityReadPostcodeResponse = (PostcodeEnergyContext);
+
+export type DashboardReadDashboardResponse = (DashboardSummary);
+
+export type DashboardReadDashboardHistoryResponse = (Array<EnergyReadingPublic>);
+
+export type EnergyBankCreateEnergyBankRequestData = {
+    requestBody: EnergyRequestCreate;
+};
+
+export type EnergyBankCreateEnergyBankRequestResponse = (EnergyRequestPublic);
+
+export type EnergyBankReadEnergyBankRequestData = {
+    requestId: string;
+};
+
+export type EnergyBankReadEnergyBankRequestResponse = (EnergyRequestPublic);
+
+export type EnergyBankReadUserEnergyBankRequestsData = {
+    userId: string;
+};
+
+export type EnergyBankReadUserEnergyBankRequestsResponse = (Array<EnergyRequestPublic>);
+
+export type GridSellToGridData = {
+    requestBody: GridSaleCreate;
+};
+
+export type GridSellToGridResponse = (TransactionPublic);
 
 export type LoginLoginAccessTokenData = {
     formData: Body_login_login_access_token;
@@ -116,11 +356,85 @@ export type LoginRecoverPasswordHtmlContentData = {
 
 export type LoginRecoverPasswordHtmlContentResponse = (string);
 
+export type MarketplaceListListingsData = {
+    limit?: number;
+    skip?: number;
+};
+
+export type MarketplaceListListingsResponse = (Array<EnergyListingPublic>);
+
+export type MarketplaceReadMarketplacePriorityResponse = (Array<ListingCommunityPriority>);
+
+export type MarketplaceReadListingData = {
+    listingId: string;
+};
+
+export type MarketplaceReadListingResponse = (EnergyListingPublic);
+
+export type MarketplaceCreateListingData = {
+    requestBody: EnergyListingCreate;
+};
+
+export type MarketplaceCreateListingResponse = (EnergyListingPublic);
+
+export type MarketplaceCancelListingData = {
+    listingId: string;
+};
+
+export type MarketplaceCancelListingResponse = (Message);
+
+export type NgoListPendingRequestsResponse = (Array<EnergyRequestPublic>);
+
+export type NgoApproveRequestData = {
+    requestId: string;
+};
+
+export type NgoApproveRequestResponse = (EnergyRequestPublic);
+
+export type NgoRejectRequestData = {
+    requestBody: EnergyRequestRejectBody;
+    requestId: string;
+};
+
+export type NgoRejectRequestResponse = (EnergyRequestPublic);
+
+export type PricingReadReferencePriceResponse = (PricingReference);
+
+export type PricingReadPriceBandResponse = (PricingBand);
+
 export type PrivateCreateUserData = {
     requestBody: PrivateUserCreate;
 };
 
 export type PrivateCreateUserResponse = (UserPublic);
+
+export type ProfileReadMyProfileResponse = ((UserProfilePublic | null));
+
+export type ProfileUpsertMyProfileData = {
+    requestBody: UserProfileCreate;
+};
+
+export type ProfileUpsertMyProfileResponse = (UserProfilePublic);
+
+export type TransactionsCreateTransactionData = {
+    requestBody: PurchaseRequest;
+};
+
+export type TransactionsCreateTransactionResponse = (TransactionPublic);
+
+export type TransactionsReadTransactionData = {
+    transactionId: string;
+};
+
+export type TransactionsReadTransactionResponse = (TransactionPublic);
+
+export type TransactionsReadUserTransactionsData = {
+    limit?: number;
+    skip?: number;
+    userId: string;
+};
+
+export type TransactionsReadUserTransactionsResponse = (Array<TransactionPublic>);
 
 export type UsersReadUsersData = {
     limit?: number;

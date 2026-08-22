@@ -53,6 +53,21 @@ const LayoutAdminRoute = LayoutAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutMyEnergyRoute = LayoutMyEnergyRouteImport.update({
+  id: '/my-energy',
+  path: '/my-energy',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutMarketplaceRoute = LayoutMarketplaceRouteImport.update({
+  id: '/marketplace',
+  path: '/marketplace',
+  getParentRoute: () => LayoutRoute,
+} as any)
+const LayoutEnergyBankRoute = LayoutEnergyBankRouteImport.update({
+  id: '/energy-bank',
+  path: '/energy-bank',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -72,7 +87,11 @@ export interface FileRoutesByFullPath {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/dashboard': typeof LayoutDashboardRoute
+  '/energy-bank': typeof LayoutEnergyBankRoute
+  '/marketplace': typeof LayoutMarketplaceRoute
+  '/my-energy': typeof LayoutMyEnergyRoute
   '/settings': typeof LayoutSettingsRoute
+  '/transactions': typeof LayoutTransactionsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -82,7 +101,11 @@ export interface FileRoutesByTo {
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
   '/dashboard': typeof LayoutDashboardRoute
+  '/energy-bank': typeof LayoutEnergyBankRoute
+  '/marketplace': typeof LayoutMarketplaceRoute
+  '/my-energy': typeof LayoutMyEnergyRoute
   '/settings': typeof LayoutSettingsRoute
+  '/transactions': typeof LayoutTransactionsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -94,7 +117,11 @@ export interface FileRoutesById {
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
+  '/_layout/energy-bank': typeof LayoutEnergyBankRoute
+  '/_layout/marketplace': typeof LayoutMarketplaceRoute
+  '/_layout/my-energy': typeof LayoutMyEnergyRoute
   '/_layout/settings': typeof LayoutSettingsRoute
+  '/_layout/transactions': typeof LayoutTransactionsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -106,7 +133,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/dashboard'
+    | '/energy-bank'
+    | '/marketplace'
+    | '/my-energy'
     | '/settings'
+    | '/transactions'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -116,7 +147,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/admin'
     | '/dashboard'
+    | '/energy-bank'
+    | '/marketplace'
+    | '/my-energy'
     | '/settings'
+    | '/transactions'
   id:
     | '__root__'
     | '/'
@@ -127,7 +162,11 @@ export interface FileRouteTypes {
     | '/signup'
     | '/_layout/admin'
     | '/_layout/dashboard'
+    | '/_layout/energy-bank'
+    | '/_layout/marketplace'
+    | '/_layout/my-energy'
     | '/_layout/settings'
+    | '/_layout/transactions'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -190,6 +229,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutAdminRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/my-energy': {
+      id: '/_layout/my-energy'
+      path: '/my-energy'
+      fullPath: '/my-energy'
+      preLoaderRoute: typeof LayoutMyEnergyRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/marketplace': {
+      id: '/_layout/marketplace'
+      path: '/marketplace'
+      fullPath: '/marketplace'
+      preLoaderRoute: typeof LayoutMarketplaceRouteImport
+      parentRoute: typeof LayoutRoute
+    }
+    '/_layout/energy-bank': {
+      id: '/_layout/energy-bank'
+      path: '/energy-bank'
+      fullPath: '/energy-bank'
+      preLoaderRoute: typeof LayoutEnergyBankRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/dashboard': {
       id: '/_layout/dashboard'
       path: '/dashboard'
@@ -210,13 +270,21 @@ declare module '@tanstack/react-router' {
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
+  LayoutEnergyBankRoute: typeof LayoutEnergyBankRoute
+  LayoutMarketplaceRoute: typeof LayoutMarketplaceRoute
+  LayoutMyEnergyRoute: typeof LayoutMyEnergyRoute
   LayoutSettingsRoute: typeof LayoutSettingsRoute
+  LayoutTransactionsRoute: typeof LayoutTransactionsRoute
 }
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
+  LayoutEnergyBankRoute: LayoutEnergyBankRoute,
+  LayoutMarketplaceRoute: LayoutMarketplaceRoute,
+  LayoutMyEnergyRoute: LayoutMyEnergyRoute,
   LayoutSettingsRoute: LayoutSettingsRoute,
+  LayoutTransactionsRoute: LayoutTransactionsRoute,
 }
 
 const LayoutRouteWithChildren =
