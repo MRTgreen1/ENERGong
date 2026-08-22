@@ -17,7 +17,7 @@ export function RequestReviewCard({ request }: RequestReviewCardProps) {
             <p className="text-sm text-muted-foreground">
               Request #{request.id.slice(0, 8).toUpperCase()}
             </p>
-            <p className="mt-1 text-2xl font-semibold tabular-nums">
+            <p className="mt-1 font-display text-2xl font-extrabold tabular-nums">
               {formatKwh(request.amount_kwh)}
             </p>
           </div>

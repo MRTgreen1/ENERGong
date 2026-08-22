@@ -9,10 +9,9 @@ interface LogoProps {
   asLink?: boolean
 }
 
-const SIZES = {
-  full: { icon: "size-9", text: "text-2xl", gap: "gap-2.5" },
-  icon: { icon: "size-8", text: "", gap: "" },
-  responsive: { icon: "size-7", text: "text-lg", gap: "gap-2" },
+const IMAGE_HEIGHTS = {
+  full: "h-10",
+  responsive: "h-8",
 } as const
 
 export function Logo({
@@ -20,35 +19,28 @@ export function Logo({
   className,
   asLink = true,
 }: LogoProps) {
-  const sizes = SIZES[variant]
-
-  const mark = (
-    <span
-      className={cn(
-        "flex shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground",
-        sizes.icon,
-      )}
-    >
-      <Zap className="size-[55%]" fill="currentColor" strokeWidth={1.5} />
-    </span>
-  )
-
   const content =
     variant === "icon" ? (
-      <span className={cn("inline-flex", className)}>{mark}</span>
-    ) : (
-      <span className={cn("inline-flex items-center", sizes.gap, className)}>
-        {mark}
-        <span
-          className={cn(
-            "font-bold tracking-tight",
-            sizes.text,
-            variant === "responsive" && "group-data-[collapsible=icon]:hidden",
-          )}
-        >
-          EnerGong
-        </span>
+      <span
+        className={cn(
+          "flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground",
+          className,
+        )}
+      >
+        <Zap className="size-[55%]" fill="currentColor" strokeWidth={1.5} />
       </span>
+    ) : (
+      <img
+        src="/energong-logo.png"
+        alt="EnerGong"
+        className={cn(
+          "w-auto object-contain",
+          IMAGE_HEIGHTS[variant],
+          variant === "responsive" && "group-data-[collapsible=icon]:hidden",
+          className,
+        )}
+        loading="eager"
+      />
     )
 
   if (!asLink) {

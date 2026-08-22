@@ -19,12 +19,15 @@ import {
   UsersService,
 } from "@/client"
 import { DataTable } from "@/components/Common/DataTable"
+import { PageHead } from "@/components/Common/PageHead"
 import { StatCard } from "@/components/Common/StatCard"
 import { columns } from "@/components/EnergyBank/columns"
 import { RequestReviewCard } from "@/components/EnergyBank/RequestReviewCard"
 import RequestSupport from "@/components/EnergyBank/RequestSupport"
+import { SuburbEquity } from "@/components/EnergyBank/SuburbEquity"
 import PendingEnergyRequests from "@/components/Pending/PendingEnergyRequests"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { formatKwh } from "@/utils"
 
@@ -43,7 +46,7 @@ function MyRequestsContent({ userId }: { userId: string }) {
 
   if (requests.length === 0) {
     return (
-      <p className="rounded-lg border border-dashed py-16 text-center text-sm text-muted-foreground">
+      <p className="rounded-2xl border border-dashed py-16 text-center text-sm text-muted-foreground">
         You haven't requested Energy Bank support.
       </p>
     )
@@ -71,7 +74,7 @@ function ReviewQueueContent() {
       </div>
 
       {requests.length === 0 ? (
-        <p className="rounded-lg border border-dashed py-16 text-center text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed py-16 text-center text-sm text-muted-foreground">
           No pending requests to review.
         </p>
       ) : (
@@ -169,6 +172,10 @@ function CommunityEnergyContent() {
           )}
         </div>
       )}
+
+      <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
+        <SuburbEquity />
+      </Suspense>
     </div>
   )
 }
@@ -217,18 +224,12 @@ function EnergyBankContent() {
 function EnergyBank() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
-            <Landmark className="size-6 text-primary" />
-            Energy Bank
-          </h1>
-          <p className="text-muted-foreground">
-            Request support when the marketplace can't cover your needs
-          </p>
-        </div>
-        <RequestSupport />
-      </div>
+      <PageHead
+        eyebrow="Community support"
+        title="Energy Bank"
+        sub="Request support when the marketplace can't cover your needs."
+        action={<RequestSupport />}
+      />
       <EnergyBankContent />
     </div>
   )

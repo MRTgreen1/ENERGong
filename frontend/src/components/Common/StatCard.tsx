@@ -16,6 +16,12 @@ const toneClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
   warning: "text-warning",
 }
 
+const toneChipClasses: Record<NonNullable<StatCardProps["tone"]>, string> = {
+  default: "bg-primary/12 text-primary",
+  positive: "bg-success/15 text-success",
+  warning: "bg-warning/15 text-warning",
+}
+
 export function StatCard({
   label,
   value,
@@ -26,12 +32,26 @@ export function StatCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-normal text-muted-foreground">
-          {Icon && <Icon className="size-4" />}
+          {Icon && (
+            <span
+              className={cn(
+                "flex size-6 shrink-0 items-center justify-center rounded-full",
+                toneChipClasses[tone],
+              )}
+            >
+              <Icon className="size-3.5" />
+            </span>
+          )}
           {label}
         </CardTitle>
       </CardHeader>
       <CardContent>
-        <span className={cn("text-2xl font-semibold", toneClasses[tone])}>
+        <span
+          className={cn(
+            "font-display text-2xl font-extrabold tabular-nums",
+            toneClasses[tone],
+          )}
+        >
           {value}
         </span>
       </CardContent>

@@ -31,11 +31,11 @@ export function CommunityPriorityBadge({
   const { icon: Icon, label } = tierCopy[priority.tier]
 
   return (
-    <div className="rounded-md border border-primary/20 bg-primary/5 p-2.5">
-      <p className="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">
+    <div className="rounded-2xl border border-primary/20 bg-primary/8 p-3">
+      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-primary">
         Community Priority
       </p>
-      <p className="mt-1 flex items-center gap-1.5 text-sm font-medium text-foreground">
+      <p className="mt-1 flex items-center gap-1.5 text-sm font-bold text-foreground">
         <Icon className="size-3.5 fill-primary text-primary" />
         {label}
       </p>

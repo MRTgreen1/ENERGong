@@ -4,8 +4,10 @@ import { MapPin, Sun, TrendingDown, TrendingUp, Zap } from "lucide-react"
 import { Suspense } from "react"
 
 import { DashboardService, ProfileService } from "@/client"
+import { AvailableToTradeCard } from "@/components/Common/AvailableToTradeCard"
 import { BatteryStorageCard } from "@/components/Common/BatteryStorageCard"
 import { CommunityProfileNudge } from "@/components/Common/CommunityProfileNudge"
+import { Reveal } from "@/components/Common/motion"
 import { ProductionUsageChart } from "@/components/Common/ProductionUsageChart"
 import { StatCard } from "@/components/Common/StatCard"
 import { StatusBadge } from "@/components/Common/StatusBadge"
@@ -82,7 +84,7 @@ function DashboardContent() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card">
+      <Card className="aurora overflow-hidden border-primary/20 shadow-[var(--shadow-glow)]">
         <CardContent className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-col gap-4">
             <div>
@@ -150,16 +152,15 @@ function DashboardContent() {
             listedKwh={Number(summary.available_stored_energy_kwh)}
           />
         ) : (
-          <StatCard
-            label="Available to trade"
-            value={formatKwh(summary.available_energy_kwh)}
-            icon={TrendingUp}
-            tone="positive"
+          <AvailableToTradeCard
+            availableKwh={Number(summary.available_energy_kwh)}
+            surplusKwh={surplus}
+            listingsCount={summary.active_listings.length}
           />
         )}
       </div>
 
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+      <Reveal className="grid grid-cols-2 gap-4 md:grid-cols-4" delay={0.05}>
         <StatCard
           label="Energy balance"
           value={formatKwh(summary.energy_balance_kwh)}
@@ -181,7 +182,7 @@ function DashboardContent() {
           label="Active listings"
           value={String(summary.active_listings.length)}
         />
-      </div>
+      </Reveal>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
@@ -274,10 +275,13 @@ function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-semibold">
-          Hi, {currentUser?.full_name || currentUser?.email} 👋
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary">
+          Your dashboard
+        </p>
+        <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight md:text-4xl">
+          Hi, {currentUser?.full_name || currentUser?.email}
         </h1>
-        <p className="text-muted-foreground">
+        <p className="mt-3 text-sm text-muted-foreground">
           Here's how your energy is looking today
         </p>
         <LocalContextLine />

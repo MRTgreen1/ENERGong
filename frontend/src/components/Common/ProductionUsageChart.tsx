@@ -12,11 +12,11 @@ import {
 
 import type { EnergyReadingPublic } from "@/client"
 
-// Validated against this app's light/dark card surfaces (dataviz skill's
-// six-check palette validator) — CVD-distinguishable, and reused as a
-// single pair for both themes rather than swapping per mode.
-const SOLAR_COLOR = "#16a34a"
-const USAGE_COLOR = "#3b82f6"
+// Tokens from index.css — primary (violet) for solar production, solar
+// (warm accent) for household usage, matching the EnerGong design system's
+// energy-chart color language across the app.
+const SOLAR_COLOR = "var(--primary)"
+const USAGE_COLOR = "var(--solar)"
 
 interface ProductionUsageChartProps {
   readings: EnergyReadingPublic[]

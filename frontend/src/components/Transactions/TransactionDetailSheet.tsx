@@ -59,14 +59,21 @@ export function TransactionDetailSheet({
 
         <div className="flex flex-col gap-4 px-4 pb-4">
           <div className="flex items-center justify-between">
-            <Badge variant="secondary">
+            <Badge
+              variant="outline"
+              className={
+                isPeerTrade
+                  ? "border-transparent bg-primary/12 font-bold text-primary"
+                  : "border-transparent bg-solar/15 font-bold text-solar"
+              }
+            >
               {isPeerTrade ? "Peer trade" : "Grid sale"}
             </Badge>
             <StatusBadge status={transaction.status ?? "PENDING"} />
           </div>
 
           {isPeerTrade && (
-            <div className="flex items-center justify-center gap-4 rounded-md border bg-muted/30 p-4">
+            <div className="flex items-center justify-center gap-4 rounded-2xl border border-border bg-muted/40 p-4">
               <div className="flex flex-col items-center gap-1.5 text-center">
                 {listing ? (
                   <EnergySourceBadge peerType={listing.peer_type} />

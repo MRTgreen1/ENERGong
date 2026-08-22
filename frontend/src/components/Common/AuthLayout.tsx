@@ -9,8 +9,11 @@ interface AuthLayoutProps {
 export function AuthLayout({ children }: AuthLayoutProps) {
   return (
     <div className="grid min-h-svh lg:grid-cols-2">
-      <div className="bg-muted dark:bg-zinc-900 relative hidden lg:flex lg:items-center lg:justify-center">
+      <div className="aurora relative hidden flex-col items-center justify-center gap-4 border-r border-border bg-surface-2 lg:flex">
         <Logo variant="full" asLink={false} />
+        <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-muted-foreground">
+          Wollongong community energy exchange
+        </p>
       </div>
       <div className="flex flex-col gap-4 p-6 md:p-10">
         <div className="flex justify-end">

@@ -7,6 +7,7 @@ import { Suspense } from "react"
 import { DashboardService } from "@/client"
 import { BatteryStorageCard } from "@/components/Common/BatteryStorageCard"
 import { LocalEnergyContext } from "@/components/Common/LocalEnergyContext"
+import { PageHead } from "@/components/Common/PageHead"
 import { StatCard } from "@/components/Common/StatCard"
 import SellToGrid from "@/components/MyEnergy/SellToGrid"
 import PendingDashboard from "@/components/Pending/PendingDashboard"
@@ -98,15 +99,12 @@ function MyEnergyContent() {
 function MyEnergy() {
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight">My Energy</h1>
-          <p className="text-muted-foreground">
-            Your generation, usage, and surplus at a glance
-          </p>
-        </div>
-        <SellToGrid />
-      </div>
+      <PageHead
+        eyebrow="Your energy"
+        title="My Energy"
+        sub="Your generation, usage, and surplus at a glance."
+        action={<SellToGrid />}
+      />
       <Suspense fallback={<PendingDashboard />}>
         <MyEnergyContent />
       </Suspense>

@@ -45,24 +45,18 @@ export function Main({ items }: MainProps) {
                   tooltip={item.title}
                   isActive={isActive}
                   size="lg"
+                  className="font-semibold data-[active=true]:shadow-[inset_0_0_0_1px_var(--sidebar-border)]"
                   asChild
                 >
                   <RouterLink to={item.path} onClick={handleMenuClick}>
-                    <span
+                    <item.icon
                       className={cn(
-                        "flex size-7 shrink-0 items-center justify-center rounded-md",
-                        isActive && "bg-sidebar-primary/15",
+                        "size-4 shrink-0 transition-transform",
+                        isActive
+                          ? "text-sidebar-primary"
+                          : "text-sidebar-foreground",
                       )}
-                    >
-                      <item.icon
-                        className={cn(
-                          "size-4",
-                          isActive
-                            ? "text-sidebar-primary"
-                            : "text-sidebar-foreground",
-                        )}
-                      />
-                    </span>
+                    />
                     <span
                       className={cn(
                         !isActive && "text-sidebar-foreground font-normal",
@@ -70,9 +64,6 @@ export function Main({ items }: MainProps) {
                     >
                       {item.title}
                     </span>
-                    {isActive && (
-                      <span className="ml-auto size-1.5 shrink-0 rounded-full bg-sidebar-primary group-data-[collapsible=icon]:hidden" />
-                    )}
                   </RouterLink>
                 </SidebarMenuButton>
               </SidebarMenuItem>
