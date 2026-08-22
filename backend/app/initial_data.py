@@ -1,13 +1,22 @@
+import json
 import logging
 import math
 import random
 import uuid
 from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
+from pathlib import Path
 
 from sqlmodel import Session, func, select
 
-from app import crud, crud_battery, crud_energy_bank, crud_listings
+from app import (
+    crud,
+    crud_battery,
+    crud_energy_bank,
+    crud_listings,
+    crud_postcode_stats,
+    crud_user_profile,
+)
 from app.core.db import engine, init_db
 from app.core.security import get_password_hash
 from app.models import (
@@ -17,12 +26,16 @@ from app.models import (
     EnergyReading,
     EnergyReadingSource,
     EnergyRequestCreate,
+    EnergySourceType,
+    HousingType,
     PeerType,
+    PostcodeEnergyStatsBase,
     RequestUrgency,
     Transaction,
     TransactionType,
     User,
     UserCreate,
+    UserProfileCreate,
 )
 from app.services import marketplace
 from app.services.energy_provider.mock_provider import (
@@ -45,9 +58,22 @@ DEMO_PASSWORD = "demopassword123"
 # user (see `_seed_readings_if_none`), so this doesn't need to track "today".
 DEMO_READING_DATE = date(2026, 1, 15)
 
+# Generated once by scripts/extract_postcode_energy_stats.py from the source
+# spreadsheet — the running app never reads the spreadsheet itself.
+POSTCODE_ENERGY_STATS_JSON = (
+    Path(__file__).parent / "seed" / "postcode_energy_stats.json"
+)
+
 # Every demo listing sits in the same suburb; the buyer/industrial personas
-# (postcode 2512) never sell, so no listing postcode is needed for them.
+# (postcode 2530, Dapto's real postcode) never sell, so no listing postcode
+# is needed for them — their Community Profile still records it, though
+# (see `_seed_profile_if_none`). 2530 is also one of the 19 postcodes in the
+# imported Wollongong LGA community energy dataset, so those two personas
+# get real Local Energy Context data too, not just the 2500 accounts.
 _POSTCODE_WOLLONGONG = "2500"
+_SUBURB_WOLLONGONG = "Wollongong"
+_POSTCODE_DAPTO = "2530"
+_SUBURB_DAPTO = "Dapto"
 
 
 def _get_or_create_demo_user(
@@ -93,20 +119,60 @@ def _seed_listing_if_none(
 
     Goes through `services.marketplace.create_listing` (not the raw CRUD
     helper) so the seed data has to pass the same price-band and
-    available-energy validation a real listing would.
+    available-energy validation a real listing would. Falls back to
+    whatever's actually available rather than crashing the whole seed run
+    if earlier demo purchases (through the real UI/API) have permanently
+    used up some of a seller's surplus or battery charge — reseeding must
+    stay safe to run repeatedly regardless of how much of the demo has
+    already been played through.
     """
     if crud_listings.list_active_listings_for_seller(
         session=session, seller_id=seller_id
     ):
         return
+    available = marketplace.get_available_energy_for_seller(
+        session=session, seller_id=seller_id, peer_type=peer_type
+    )
+    if available <= 0:
+        return
     marketplace.create_listing(
         session=session,
         seller_id=seller_id,
         listing_in=EnergyListingCreate(
-            amount_kwh=amount_kwh,
+            amount_kwh=min(amount_kwh, available),
             price_per_kwh=price_per_kwh,
             peer_type=peer_type,
             postcode=postcode,
+        ),
+    )
+
+
+def _seed_profile_if_none(
+    session: Session,
+    *,
+    user_id: uuid.UUID,
+    postcode: str,
+    suburb: str,
+    housing_type: HousingType,
+    energy_source: EnergySourceType,
+    has_rooftop_solar: bool,
+    has_battery: bool,
+    willing_to_share_energy: bool,
+) -> None:
+    """Give a demo persona a Community Profile, unless they already have one."""
+    if crud_user_profile.get_user_profile(session=session, user_id=user_id):
+        return
+    crud_user_profile.upsert_user_profile(
+        session=session,
+        user_id=user_id,
+        profile_in=UserProfileCreate(
+            postcode=postcode,
+            suburb=suburb,
+            housing_type=housing_type,
+            energy_source=energy_source,
+            has_rooftop_solar=has_rooftop_solar,
+            has_battery=has_battery,
+            willing_to_share_energy=willing_to_share_energy,
         ),
     )
 
@@ -341,6 +407,66 @@ def seed_demo_data(session: Session) -> None:
             ),
         )
 
+    # Community Profiles — grounds each demo persona in a real Wollongong-area
+    # suburb. Bob's APARTMENT housing type is a deliberate, honest illustration
+    # of the equity angle (apartment dwellers often can't get rooftop solar),
+    # not an arbitrary choice.
+    _seed_profile_if_none(
+        session,
+        user_id=solar.id,
+        postcode=_POSTCODE_WOLLONGONG,
+        suburb=_SUBURB_WOLLONGONG,
+        housing_type=HousingType.HOUSE,
+        energy_source=EnergySourceType.SOLAR,
+        has_rooftop_solar=True,
+        has_battery=False,
+        willing_to_share_energy=True,
+    )
+    _seed_profile_if_none(
+        session,
+        user_id=buyer.id,
+        postcode=_POSTCODE_DAPTO,
+        suburb=_SUBURB_DAPTO,
+        housing_type=HousingType.APARTMENT,
+        energy_source=EnergySourceType.GRID_ONLY,
+        has_rooftop_solar=False,
+        has_battery=False,
+        willing_to_share_energy=False,
+    )
+    _seed_profile_if_none(
+        session,
+        user_id=battery.id,
+        postcode=_POSTCODE_WOLLONGONG,
+        suburb=_SUBURB_WOLLONGONG,
+        housing_type=HousingType.OTHER,
+        energy_source=EnergySourceType.BATTERY,
+        has_rooftop_solar=False,
+        has_battery=True,
+        willing_to_share_energy=True,
+    )
+    _seed_profile_if_none(
+        session,
+        user_id=commercial.id,
+        postcode=_POSTCODE_WOLLONGONG,
+        suburb=_SUBURB_WOLLONGONG,
+        housing_type=HousingType.OTHER,
+        energy_source=EnergySourceType.SOLAR,
+        has_rooftop_solar=True,
+        has_battery=False,
+        willing_to_share_energy=True,
+    )
+    _seed_profile_if_none(
+        session,
+        user_id=industrial.id,
+        postcode=_POSTCODE_DAPTO,
+        suburb=_SUBURB_DAPTO,
+        housing_type=HousingType.OTHER,
+        energy_source=EnergySourceType.GRID_ONLY,
+        has_rooftop_solar=False,
+        has_battery=False,
+        willing_to_share_energy=False,
+    )
+
     # Battery state: 13.5 kWh capacity isn't modeled (BatteryState only
     # tracks what's available to trade), so we seed straight to ~9.0 stored
     # minus ~2.0 reserved = 7.0 kWh available. The transaction-history step
@@ -432,10 +558,22 @@ def seed_demo_data(session: Session) -> None:
     )
 
 
+def seed_postcode_energy_stats(session: Session) -> None:
+    """Import the (already-extracted) Wollongong LGA community energy dataset.
+
+    Upserts by postcode — safe to call every startup, never duplicates, and
+    picks up a re-extracted JSON (e.g. a corrected spreadsheet) on rerun.
+    """
+    rows = json.loads(POSTCODE_ENERGY_STATS_JSON.read_text())
+    for row in rows:
+        crud_postcode_stats.upsert(session=session, data=PostcodeEnergyStatsBase(**row))
+
+
 def init() -> None:
     with Session(engine) as session:
         init_db(session)
         seed_demo_data(session)
+        seed_postcode_energy_stats(session)
 
 
 def main() -> None:
