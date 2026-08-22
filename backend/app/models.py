@@ -208,10 +208,6 @@ class EnergyListingUpdate(SQLModel):
     status: ListingStatus | None = None
 
 
-class ListingPurchaseRequest(SQLModel):
-    amount_kwh: Decimal = Field(gt=0)
-
-
 class EnergyListingPublic(EnergyListingBase):
     id: uuid.UUID
     created_at: datetime
@@ -281,6 +277,13 @@ class TransactionBase(SQLModel):
 
 class TransactionCreate(TransactionBase):
     pass
+
+
+class PurchaseRequest(SQLModel):
+    """Body for POST /transactions — buy some (or all) of a listing."""
+
+    listing_id: uuid.UUID
+    amount_kwh: Decimal = Field(gt=0)
 
 
 class GridSaleCreate(SQLModel):
@@ -496,3 +499,12 @@ class EnergySourceResult(SQLModel):
     source: Literal["MARKETPLACE", "ENERGY_BANK"]
     listings: list[EnergyListingPublic] = []
     message: str
+
+
+class PricingReference(SQLModel):
+    reference_price_per_kwh: Decimal
+
+
+class PricingBand(SQLModel):
+    minimum_price_per_kwh: Decimal
+    maximum_price_per_kwh: Decimal
