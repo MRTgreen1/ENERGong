@@ -1,15 +1,22 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
-import { Suspense } from "react"
+import { createFileRoute, Link } from "@tanstack/react-router"
+import { PackageSearch } from "lucide-react"
+import { Suspense, useMemo, useState } from "react"
 
 import { MarketplaceService } from "@/client"
-import { DataTable } from "@/components/Common/DataTable"
+import BuyListingDialog from "@/components/Marketplace/BuyListingDialog"
 import CreateListing from "@/components/Marketplace/CreateListing"
 import {
-  columns,
-  type ListingTableData,
-} from "@/components/Marketplace/columns"
+  ListingCard,
+  type ListingCardData,
+} from "@/components/Marketplace/ListingCard"
+import {
+  defaultListingFilters,
+  ListingFilters,
+  type ListingFiltersState,
+} from "@/components/Marketplace/ListingFilters"
 import PendingListings from "@/components/Pending/PendingListings"
+import { Button } from "@/components/ui/button"
 import useAuth from "@/hooks/useAuth"
 
 function getListingsQueryOptions() {
@@ -26,23 +33,91 @@ export const Route = createFileRoute("/_layout/marketplace")({
   }),
 })
 
-function ListingsTableContent() {
+function EmptyMarketplace({ filtered }: { filtered: boolean }) {
+  return (
+    <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed py-16 text-center">
+      <PackageSearch className="size-10 text-muted-foreground" />
+      <div>
+        <p className="font-medium">
+          {filtered
+            ? "No listings match your filters."
+            : "No local energy is currently available."}
+        </p>
+        <p className="text-sm text-muted-foreground">
+          Check back soon, or ask the Energy Bank for support.
+        </p>
+      </div>
+      <Button asChild>
+        <Link to="/energy-bank">Request Energy Bank Support</Link>
+      </Button>
+    </div>
+  )
+}
+
+function ListingsContent() {
   const { user: currentUser } = useAuth()
   const { data: listings } = useSuspenseQuery(getListingsQueryOptions())
+  const [filters, setFilters] = useState<ListingFiltersState>(
+    defaultListingFilters,
+  )
+  const [buyListing, setBuyListing] = useState<ListingCardData | null>(null)
 
-  const tableData: ListingTableData[] = listings.map((listing) => ({
+  const tableData: ListingCardData[] = listings.map((listing) => ({
     ...listing,
     isOwnListing: currentUser?.id === listing.seller_id,
   }))
 
-  return <DataTable columns={columns} data={tableData} />
-}
+  const filtered = useMemo(() => {
+    const search = filters.search.trim().toLowerCase()
+    const maxPrice = filters.maxPrice ? Number(filters.maxPrice) : null
+    const minAmount = filters.minAmount ? Number(filters.minAmount) : null
 
-function ListingsTable() {
+    return tableData.filter((listing) => {
+      if (search && !listing.postcode.toLowerCase().includes(search)) {
+        return false
+      }
+      if (
+        filters.peerType !== "ALL" &&
+        listing.peer_type !== filters.peerType
+      ) {
+        return false
+      }
+      if (maxPrice != null && Number(listing.price_per_kwh) > maxPrice) {
+        return false
+      }
+      if (minAmount != null && Number(listing.remaining_kwh) < minAmount) {
+        return false
+      }
+      return true
+    })
+  }, [tableData, filters])
+
   return (
-    <Suspense fallback={<PendingListings />}>
-      <ListingsTableContent />
-    </Suspense>
+    <div className="flex flex-col gap-4">
+      <ListingFilters value={filters} onChange={setFilters} />
+
+      {filtered.length === 0 ? (
+        <EmptyMarketplace filtered={tableData.length > 0} />
+      ) : (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {filtered.map((listing) => (
+            <ListingCard
+              key={listing.id}
+              listing={listing}
+              onBuy={setBuyListing}
+            />
+          ))}
+        </div>
+      )}
+
+      {buyListing && (
+        <BuyListingDialog
+          listing={buyListing}
+          open
+          onOpenChange={(open) => !open && setBuyListing(null)}
+        />
+      )}
+    </div>
   )
 }
 
@@ -58,7 +133,9 @@ function Marketplace() {
         </div>
         <CreateListing />
       </div>
-      <ListingsTable />
+      <Suspense fallback={<PendingListings />}>
+        <ListingsContent />
+      </Suspense>
     </div>
   )
 }

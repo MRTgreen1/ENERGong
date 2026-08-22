@@ -1,11 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
+import type { ReactNode } from "react"
 import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { type EnergyListingCreate, MarketplaceService } from "@/client"
+import { PriceRangeIndicator } from "@/components/Common/PriceRangeIndicator"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -53,7 +55,11 @@ const formSchema = z.object({
 
 type FormData = z.infer<typeof formSchema>
 
-const CreateListing = () => {
+interface CreateListingProps {
+  trigger?: ReactNode
+}
+
+const CreateListing = ({ trigger }: CreateListingProps) => {
   const [isOpen, setIsOpen] = useState(false)
   const queryClient = useQueryClient()
   const { showSuccessToast, showErrorToast } = useCustomToast()
@@ -87,13 +93,17 @@ const CreateListing = () => {
     mutation.mutate(data)
   }
 
+  const price = form.watch("price_per_kwh")
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button>
-          <Plus className="mr-2" />
-          Sell energy
-        </Button>
+        {trigger ?? (
+          <Button>
+            <Plus className="mr-2" />
+            Sell energy
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
@@ -148,6 +158,8 @@ const CreateListing = () => {
                   </FormItem>
                 )}
               />
+
+              <PriceRangeIndicator price={price || 0} />
 
               <FormField
                 control={form.control}

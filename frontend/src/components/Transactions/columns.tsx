@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
 import type { TransactionPublic } from "@/client"
+import { StatusBadge } from "@/components/Common/StatusBadge"
 import { Badge } from "@/components/ui/badge"
 import { formatDate, formatKwh, formatPrice } from "@/utils"
 
@@ -44,17 +45,7 @@ export const columns: ColumnDef<TransactionPublic>[] = [
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => (
-      <Badge
-        variant={
-          row.original.status === "COMPLETED"
-            ? "default"
-            : row.original.status === "FAILED"
-              ? "destructive"
-              : "secondary"
-        }
-      >
-        {row.original.status}
-      </Badge>
+      <StatusBadge status={row.original.status ?? "PENDING"} />
     ),
   },
 ]

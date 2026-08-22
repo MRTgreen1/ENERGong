@@ -1,11 +1,8 @@
 import type { ColumnDef } from "@tanstack/react-table"
 
 import type { EnergyRequestPublic } from "@/client"
-import { Badge } from "@/components/ui/badge"
+import { StatusBadge } from "@/components/Common/StatusBadge"
 import { formatDate, formatKwh } from "@/utils"
-
-const urgencyLabel = (urgency: string) =>
-  urgency.charAt(0) + urgency.slice(1).toLowerCase()
 
 export const columns: ColumnDef<EnergyRequestPublic>[] = [
   {
@@ -30,30 +27,14 @@ export const columns: ColumnDef<EnergyRequestPublic>[] = [
   {
     accessorKey: "urgency",
     header: "Urgency",
-    cell: ({ row }) => (
-      <Badge
-        variant={row.original.urgency === "HIGH" ? "destructive" : "secondary"}
-      >
-        {urgencyLabel(row.original.urgency)}
-      </Badge>
-    ),
+    cell: ({ row }) => <StatusBadge status={row.original.urgency} />,
   },
   {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => (
       <div className="flex flex-col gap-1">
-        <Badge
-          variant={
-            row.original.status === "APPROVED"
-              ? "default"
-              : row.original.status === "REJECTED"
-                ? "destructive"
-                : "secondary"
-          }
-        >
-          {row.original.status}
-        </Badge>
+        <StatusBadge status={row.original.status ?? "PENDING"} />
         {row.original.rejection_reason && (
           <span className="text-xs text-muted-foreground">
             {row.original.rejection_reason}

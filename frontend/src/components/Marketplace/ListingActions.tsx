@@ -1,20 +1,22 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useState } from "react"
 
 import type { EnergyListingPublic } from "@/client"
 import { MarketplaceService } from "@/client"
 import { Button } from "@/components/ui/button"
 import useCustomToast from "@/hooks/useCustomToast"
 import { handleError } from "@/utils"
-import BuyListingDialog from "./BuyListingDialog"
 
 interface ListingActionsProps {
   listing: EnergyListingPublic
   isOwnListing: boolean
+  onBuy: () => void
 }
 
-const ListingActions = ({ listing, isOwnListing }: ListingActionsProps) => {
-  const [buyOpen, setBuyOpen] = useState(false)
+const ListingActions = ({
+  listing,
+  isOwnListing,
+  onBuy,
+}: ListingActionsProps) => {
   const queryClient = useQueryClient()
   const { showSuccessToast, showErrorToast } = useCustomToast()
 
@@ -41,16 +43,9 @@ const ListingActions = ({ listing, isOwnListing }: ListingActionsProps) => {
   }
 
   return (
-    <>
-      <Button size="sm" onClick={() => setBuyOpen(true)}>
-        Buy
-      </Button>
-      <BuyListingDialog
-        listing={listing}
-        open={buyOpen}
-        onOpenChange={setBuyOpen}
-      />
-    </>
+    <Button size="sm" onClick={onBuy}>
+      Buy
+    </Button>
   )
 }
 

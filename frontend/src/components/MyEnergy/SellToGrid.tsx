@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import { type GridSaleCreate, GridService } from "@/client"
+import { PriceRangeIndicator } from "@/components/Common/PriceRangeIndicator"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -65,17 +66,20 @@ const SellToGrid = () => {
     mutation.mutate(data)
   }
 
+  const price = form.watch("price_per_kwh")
+
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogTrigger asChild>
-        <Button>Sell to grid</Button>
+        <Button variant="outline">Sell to grid</Button>
       </DialogTrigger>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>Sell to the grid</DialogTitle>
           <DialogDescription>
-            A notional sale of surplus energy — not a real electricity
-            settlement.
+            A notional prototype transaction — EnerGong doesn't control the
+            physical grid, this just records a credit as if you sold surplus
+            energy to it.
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
@@ -124,6 +128,8 @@ const SellToGrid = () => {
                   </FormItem>
                 )}
               />
+
+              <PriceRangeIndicator price={price || 0} />
             </div>
 
             <DialogFooter>

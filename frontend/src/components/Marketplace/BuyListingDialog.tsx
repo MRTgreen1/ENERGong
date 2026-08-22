@@ -1,10 +1,13 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { Link } from "@tanstack/react-router"
+import { CheckCircle2 } from "lucide-react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
-import type { EnergyListingPublic } from "@/client"
+import type { EnergyListingPublic, TransactionPublic } from "@/client"
 import { TransactionsService } from "@/client"
+import { DetailRow } from "@/components/Common/DetailRow"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -40,7 +43,7 @@ const BuyListingDialog = ({
   onOpenChange,
 }: BuyListingDialogProps) => {
   const queryClient = useQueryClient()
-  const { showSuccessToast, showErrorToast } = useCustomToast()
+  const { showErrorToast } = useCustomToast()
   const remaining = Number(listing.remaining_kwh)
 
   const formSchema = z.object({
@@ -62,11 +65,6 @@ const BuyListingDialog = ({
       TransactionsService.createTransaction({
         requestBody: { listing_id: listing.id, amount_kwh },
       }),
-    onSuccess: () => {
-      showSuccessToast("Purchase complete")
-      form.reset()
-      onOpenChange(false)
-    },
     onError: handleError.bind(showErrorToast),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ["marketplace-listings"] })
@@ -78,11 +76,31 @@ const BuyListingDialog = ({
     mutation.mutate(data.amount_kwh)
   }
 
+  const handleOpenChange = (next: boolean) => {
+    if (!next) {
+      form.reset()
+      mutation.reset()
+    }
+    onOpenChange(next)
+  }
+
+  const amount = form.watch("amount_kwh") || 0
+  const estimatedEnergyCost = amount * Number(listing.price_per_kwh)
+
+  if (mutation.isSuccess) {
+    return (
+      <TransactionSuccess
+        transaction={mutation.data}
+        onClose={() => handleOpenChange(false)}
+      />
+    )
+  }
+
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Buy energy</DialogTitle>
+          <DialogTitle>Buy local energy</DialogTitle>
           <DialogDescription>
             {formatKwh(remaining)} available at{" "}
             {formatPrice(listing.price_per_kwh)}
@@ -114,6 +132,19 @@ const BuyListingDialog = ({
                   </FormItem>
                 )}
               />
+
+              <div className="rounded-md border bg-muted/30 p-3 text-sm">
+                <div className="flex items-center justify-between text-muted-foreground">
+                  <span>Energy cost</span>
+                  <span className="font-medium text-foreground">
+                    {formatPrice(estimatedEnergyCost)}
+                  </span>
+                </div>
+                <div className="mt-1 flex items-center justify-between text-muted-foreground">
+                  <span>Network fee</span>
+                  <span>added at checkout</span>
+                </div>
+              </div>
             </div>
 
             <DialogFooter>
@@ -128,6 +159,59 @@ const BuyListingDialog = ({
             </DialogFooter>
           </form>
         </Form>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface TransactionSuccessProps {
+  transaction: TransactionPublic
+  onClose: () => void
+}
+
+function TransactionSuccess({ transaction, onClose }: TransactionSuccessProps) {
+  return (
+    <Dialog open onOpenChange={(next) => !next && onClose()}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader className="items-center text-center">
+          <CheckCircle2 className="size-10 text-success" />
+          <DialogTitle>Trade complete</DialogTitle>
+          <DialogDescription>
+            {formatKwh(transaction.amount_kwh)} purchased for{" "}
+            {formatPrice(transaction.total)} total.
+          </DialogDescription>
+        </DialogHeader>
+
+        <div className="grid gap-2 rounded-md border bg-muted/30 p-3 text-sm">
+          <DetailRow
+            label="Energy cost"
+            value={formatPrice(transaction.energy_cost)}
+          />
+          <DetailRow
+            label="Network fee"
+            value={formatPrice(transaction.network_fee)}
+          />
+          <DetailRow
+            label="Total"
+            value={formatPrice(transaction.total)}
+            emphasis
+          />
+          <DetailRow
+            label="Trade ID"
+            value={transaction.id.slice(0, 8).toUpperCase()}
+          />
+        </div>
+
+        <DialogFooter className="sm:justify-between">
+          <Button variant="outline" onClick={onClose}>
+            Close
+          </Button>
+          <Button asChild>
+            <Link to="/transactions" onClick={onClose}>
+              View transaction
+            </Link>
+          </Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )

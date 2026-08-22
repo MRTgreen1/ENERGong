@@ -1,8 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
+import { Sun, TrendingDown, TrendingUp, Wallet, Zap } from "lucide-react"
+import type { ReactNode } from "react"
 import { Suspense } from "react"
 
 import { DashboardService } from "@/client"
+import { BatteryStorageCard } from "@/components/Common/BatteryStorageCard"
 import { StatCard } from "@/components/Common/StatCard"
 import SellToGrid from "@/components/MyEnergy/SellToGrid"
 import PendingDashboard from "@/components/Pending/PendingDashboard"
@@ -15,37 +18,78 @@ export const Route = createFileRoute("/_layout/my-energy")({
   }),
 })
 
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-3">
+      <h2 className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+        {title}
+      </h2>
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">{children}</div>
+    </div>
+  )
+}
+
 function MyEnergyContent() {
   const { data: summary } = useSuspenseQuery({
     queryFn: () => DashboardService.readDashboard(),
     queryKey: ["dashboard"],
   })
 
+  const hasBattery = summary.stored_energy_kwh != null
+
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-      <StatCard label="Generation" value={formatKwh(summary.generation_kwh)} />
-      <StatCard label="Usage" value={formatKwh(summary.usage_kwh)} />
-      <StatCard label="Exported" value={formatKwh(summary.export_kwh)} />
-      <StatCard label="Imported" value={formatKwh(summary.import_kwh)} />
-      <StatCard label="Surplus" value={formatKwh(summary.surplus_kwh)} />
-      <StatCard label="Deficit" value={formatKwh(summary.deficit_kwh)} />
-      <StatCard
-        label="Available to trade"
-        value={formatKwh(summary.available_energy_kwh)}
-      />
-      <StatCard label="Balance" value={formatKwh(summary.energy_balance_kwh)} />
-      {summary.stored_energy_kwh != null && (
+    <div className="flex flex-col gap-8">
+      <Section title="Energy today">
         <StatCard
-          label="Stored energy"
-          value={formatKwh(summary.stored_energy_kwh)}
+          label="Generation"
+          value={formatKwh(summary.generation_kwh)}
+          icon={Sun}
         />
-      )}
-      {summary.available_stored_energy_kwh != null && (
         <StatCard
-          label="Available stored"
-          value={formatKwh(summary.available_stored_energy_kwh)}
+          label="Usage"
+          value={formatKwh(summary.usage_kwh)}
+          icon={Zap}
         />
-      )}
+        <StatCard
+          label="Surplus"
+          value={formatKwh(summary.surplus_kwh)}
+          icon={TrendingUp}
+          tone="positive"
+        />
+        <StatCard
+          label="Deficit"
+          value={formatKwh(summary.deficit_kwh)}
+          icon={TrendingDown}
+          tone={Number(summary.deficit_kwh) > 0 ? "warning" : "default"}
+        />
+      </Section>
+
+      <Section title="Exchanged with the grid">
+        <StatCard label="Exported" value={formatKwh(summary.export_kwh)} />
+        <StatCard label="Imported" value={formatKwh(summary.import_kwh)} />
+      </Section>
+
+      <div className="grid gap-4 md:grid-cols-3">
+        <div className="md:col-span-2 grid grid-cols-2 gap-4">
+          <StatCard
+            label="Available to trade"
+            value={formatKwh(summary.available_energy_kwh)}
+            icon={TrendingUp}
+            tone="positive"
+          />
+          <StatCard
+            label="Energy credits"
+            value={formatKwh(summary.energy_balance_kwh)}
+            icon={Wallet}
+          />
+        </div>
+        {hasBattery && (
+          <BatteryStorageCard
+            storedKwh={Number(summary.stored_energy_kwh)}
+            listedKwh={Number(summary.available_stored_energy_kwh)}
+          />
+        )}
+      </div>
     </div>
   )
 }

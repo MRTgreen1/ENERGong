@@ -1,9 +1,14 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
+import { Sun, TrendingDown, TrendingUp, Zap } from "lucide-react"
 import { Suspense } from "react"
 
 import { DashboardService } from "@/client"
+import { BatteryStorageCard } from "@/components/Common/BatteryStorageCard"
+import { EnergyBalanceBar } from "@/components/Common/EnergyBalanceBar"
 import { StatCard } from "@/components/Common/StatCard"
+import { StatusBadge } from "@/components/Common/StatusBadge"
+import CreateListing from "@/components/Marketplace/CreateListing"
 import PendingDashboard from "@/components/Pending/PendingDashboard"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -36,36 +41,116 @@ export const Route = createFileRoute("/_layout/dashboard")({
 function DashboardContent() {
   const { data: summary } = useSuspenseQuery(getDashboardQueryOptions())
 
+  const surplus = Number(summary.surplus_kwh)
+  const deficit = Number(summary.deficit_kwh)
+  const netKwh = surplus - deficit
+  const hasSurplus = netKwh >= 0
+  const hasBattery = summary.stored_energy_kwh != null
+
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+      <Card className="overflow-hidden border-primary/20 bg-gradient-to-br from-primary/10 via-card to-card">
+        <CardContent className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-col gap-4">
+            <div>
+              <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+                Your energy today
+              </p>
+              <div className="mt-3 flex items-baseline gap-3">
+                <span
+                  className={`text-4xl font-bold tabular-nums ${hasSurplus ? "text-success" : "text-warning"}`}
+                >
+                  {hasSurplus ? "+" : "-"}
+                  {formatKwh(Math.abs(netKwh))}
+                </span>
+                <Badge variant={hasSurplus ? "success" : "warning"}>
+                  {hasSurplus ? "Surplus available" : "Running a deficit"}
+                </Badge>
+              </div>
+            </div>
+            <div className="flex flex-wrap gap-x-8 gap-y-2 text-sm">
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Sun className="size-4 text-success" />
+                Generation
+                <span className="font-medium text-foreground">
+                  {formatKwh(summary.generation_kwh)}
+                </span>
+              </div>
+              <div className="flex items-center gap-2 text-muted-foreground">
+                <Zap className="size-4 text-chart-4" />
+                Usage
+                <span className="font-medium text-foreground">
+                  {formatKwh(summary.usage_kwh)}
+                </span>
+              </div>
+            </div>
+          </div>
+          <div className="flex shrink-0 gap-3">
+            <CreateListing
+              trigger={
+                <Button size="lg" disabled={!hasSurplus}>
+                  <TrendingUp />
+                  Sell Surplus
+                </Button>
+              }
+            />
+            <Button size="lg" variant="outline" asChild>
+              <Link to="/marketplace">Browse marketplace</Link>
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle>Generation vs usage</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <EnergyBalanceBar
+              generationKwh={Number(summary.generation_kwh)}
+              usageKwh={Number(summary.usage_kwh)}
+            />
+          </CardContent>
+        </Card>
+
+        {hasBattery ? (
+          <BatteryStorageCard
+            storedKwh={Number(summary.stored_energy_kwh)}
+            listedKwh={Number(summary.available_stored_energy_kwh)}
+          />
+        ) : (
+          <StatCard
+            label="Available to trade"
+            value={formatKwh(summary.available_energy_kwh)}
+            icon={TrendingUp}
+            tone="positive"
+          />
+        )}
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <StatCard
-          label="Generation"
-          value={formatKwh(summary.generation_kwh)}
-        />
-        <StatCard label="Usage" value={formatKwh(summary.usage_kwh)} />
-        <StatCard label="Surplus" value={formatKwh(summary.surplus_kwh)} />
-        <StatCard label="Deficit" value={formatKwh(summary.deficit_kwh)} />
-        <StatCard
-          label="Available to trade"
-          value={formatKwh(summary.available_energy_kwh)}
-        />
-        <StatCard
-          label="Balance"
+          label="Energy balance"
           value={formatKwh(summary.energy_balance_kwh)}
+          icon={Zap}
         />
-        {summary.stored_energy_kwh != null && (
-          <StatCard
-            label="Stored energy"
-            value={formatKwh(summary.stored_energy_kwh)}
-          />
-        )}
-        {summary.available_stored_energy_kwh != null && (
-          <StatCard
-            label="Available stored"
-            value={formatKwh(summary.available_stored_energy_kwh)}
-          />
-        )}
+        <StatCard
+          label="Surplus"
+          value={formatKwh(summary.surplus_kwh)}
+          icon={TrendingUp}
+          tone="positive"
+        />
+        <StatCard
+          label="Deficit"
+          value={formatKwh(summary.deficit_kwh)}
+          icon={TrendingDown}
+          tone={deficit > 0 ? "warning" : "default"}
+        />
+        <StatCard
+          label="Active listings"
+          value={String(summary.active_listings.length)}
+        />
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -99,7 +184,7 @@ function DashboardContent() {
                         {formatPrice(listing.price_per_kwh)}
                       </TableCell>
                       <TableCell>
-                        <Badge variant="secondary">{listing.status}</Badge>
+                        <StatusBadge status={listing.status ?? "ACTIVE"} />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -139,17 +224,7 @@ function DashboardContent() {
                       <TableCell>{formatKwh(transaction.amount_kwh)}</TableCell>
                       <TableCell>{formatPrice(transaction.total)}</TableCell>
                       <TableCell>
-                        <Badge
-                          variant={
-                            transaction.status === "COMPLETED"
-                              ? "default"
-                              : transaction.status === "FAILED"
-                                ? "destructive"
-                                : "secondary"
-                          }
-                        >
-                          {transaction.status}
-                        </Badge>
+                        <StatusBadge status={transaction.status ?? "PENDING"} />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -168,18 +243,13 @@ function Dashboard() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl truncate max-w-sm">
-            Hi, {currentUser?.full_name || currentUser?.email} 👋
-          </h1>
-          <p className="text-muted-foreground">
-            Here's how your energy is looking today
-          </p>
-        </div>
-        <Button asChild>
-          <Link to="/marketplace">Go to marketplace</Link>
-        </Button>
+      <div>
+        <h1 className="text-2xl truncate max-w-sm">
+          Hi, {currentUser?.full_name || currentUser?.email} 👋
+        </h1>
+        <p className="text-muted-foreground">
+          Here's how your energy is looking today
+        </p>
       </div>
 
       <Suspense fallback={<PendingDashboard />}>
