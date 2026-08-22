@@ -1,10 +1,11 @@
 import enum
+import re
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Literal
 
-from pydantic import EmailStr, model_validator
+from pydantic import EmailStr, field_validator, model_validator
 from sqlalchemy import CheckConstraint, DateTime, Numeric
 from sqlmodel import Field, SQLModel
 
@@ -474,6 +475,143 @@ class BatteryState(BatteryStateBase, table=True):
 
 
 # ---------------------------------------------------------------------------
+# User Profile — a simple, optional "Community Profile" grounding an account
+# in a Wollongong suburb: location, housing type, and energy access. One row
+# per user (same one-row-per-user shape as BatteryState above), created only
+# once a user fills it in — there is nothing to backfill for existing users.
+# ---------------------------------------------------------------------------
+
+
+class HousingType(str, enum.Enum):
+    HOUSE = "HOUSE"
+    APARTMENT = "APARTMENT"
+    TOWNHOUSE = "TOWNHOUSE"
+    OTHER = "OTHER"
+
+
+class EnergySourceType(str, enum.Enum):
+    SOLAR = "SOLAR"
+    BATTERY = "BATTERY"
+    GRID_ONLY = "GRID_ONLY"
+    SOLAR_AND_BATTERY = "SOLAR_AND_BATTERY"
+
+
+_AU_POSTCODE_RE = re.compile(r"^\d{4}$")
+
+
+class UserProfileBase(SQLModel):
+    user_id: uuid.UUID = Field(foreign_key="user.id", unique=True, index=True)
+    postcode: str = Field(max_length=4)
+    suburb: str = Field(max_length=100)
+    housing_type: HousingType
+    energy_source: EnergySourceType
+    has_rooftop_solar: bool = False
+    has_battery: bool = False
+    preferred_energy_source: EnergySourceType | None = None
+    willing_to_share_energy: bool | None = None
+
+
+# Client-input schema only — no user_id (injected server-side from
+# CurrentUser, same convention as BatteryStateCreate). Used for both
+# first-time creation and later edits via a single upsert PUT: the required
+# fields are always required together, so "suburb cannot be empty if
+# postcode is provided" is structurally guaranteed rather than needing a
+# separate cross-field check.
+class UserProfileCreate(SQLModel):
+    postcode: str = Field(max_length=4)
+    suburb: str = Field(max_length=100)
+    housing_type: HousingType
+    energy_source: EnergySourceType
+    has_rooftop_solar: bool = False
+    has_battery: bool = False
+    preferred_energy_source: EnergySourceType | None = None
+    willing_to_share_energy: bool | None = None
+
+    @field_validator("postcode")
+    @classmethod
+    def _validate_postcode(cls, v: str) -> str:
+        if not _AU_POSTCODE_RE.match(v):
+            raise ValueError("Postcode must be a 4-digit Australian postcode")
+        return v
+
+    @field_validator("suburb")
+    @classmethod
+    def _validate_suburb(cls, v: str) -> str:
+        if not v.strip():
+            raise ValueError("Suburb cannot be empty")
+        return v.strip()
+
+
+class UserProfilePublic(UserProfileBase):
+    id: uuid.UUID
+    updated_at: datetime
+
+
+class UserProfile(UserProfileBase, table=True):
+    __table_args__ = (
+        CheckConstraint(
+            "char_length(postcode) = 4", name="ck_userprofile_postcode_len"
+        ),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    updated_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+
+
+# ---------------------------------------------------------------------------
+# Postcode Energy Stats — community-level (NOT individual smart-meter)
+# electricity consumption and customer counts, imported once from a council
+# spreadsheet (see backend/scripts/extract_postcode_energy_stats.py). No
+# Create/Update schema: this table is only ever written by the import
+# script, never through a user-facing route.
+# ---------------------------------------------------------------------------
+
+
+class PostcodeEnergyStatsBase(SQLModel):
+    postcode: str = Field(max_length=4, unique=True, index=True)
+    period: str = Field(default="2021/22", max_length=20)
+    total_mwh: Decimal = Field(sa_type=Numeric(14, 3), ge=0)  # type: ignore
+    domestic_mwh: Decimal = Field(sa_type=Numeric(14, 3), ge=0)  # type: ignore
+    controlled_load_mwh: Decimal = Field(sa_type=Numeric(14, 3), ge=0)  # type: ignore
+    commercial_mwh: Decimal = Field(sa_type=Numeric(14, 3), ge=0)  # type: ignore
+    industrial_mwh: Decimal = Field(sa_type=Numeric(14, 3), ge=0)  # type: ignore
+    total_customers: int = Field(ge=0)
+    domestic_customers: int = Field(ge=0)
+    controlled_load_customers: int = Field(ge=0)
+    commercial_customers: int = Field(ge=0)
+    industrial_customers: int = Field(ge=0)
+
+
+class PostcodeEnergyStatsPublic(PostcodeEnergyStatsBase):
+    id: uuid.UUID
+
+
+class PostcodeEnergyStats(PostcodeEnergyStatsBase, table=True):
+    __table_args__ = (
+        CheckConstraint("total_mwh >= 0", name="ck_postcodeenergystats_total_nonneg"),
+    )
+
+    id: uuid.UUID = Field(default_factory=uuid.uuid4, primary_key=True)
+    imported_at: datetime = Field(
+        default_factory=get_datetime_utc,
+        sa_type=DateTime(timezone=True),  # type: ignore
+    )
+
+
+# Response-only — computed at request time from a PostcodeEnergyStats row,
+# never stored, so there's no risk of the derived numbers drifting from the
+# raw ones. See app/services/postcode_stats.py.
+class PostcodeEnergyContext(PostcodeEnergyStatsPublic):
+    mwh_per_customer: Decimal
+    domestic_share: Decimal
+    commercial_share: Decimal
+    industrial_share: Decimal
+
+
+# ---------------------------------------------------------------------------
 # Response-only schemas: dashboard summary and the marketplace/Energy-Bank
 # fallback search. Neither backs a table.
 # ---------------------------------------------------------------------------
@@ -508,3 +646,51 @@ class PricingReference(SQLModel):
 class PricingBand(SQLModel):
     minimum_price_per_kwh: Decimal
     maximum_price_per_kwh: Decimal
+
+
+# ---------------------------------------------------------------------------
+# Community Priority — a small, transparent, additive equity signal for the
+# marketplace. Every point is enumerable via `reasons`; there is no hidden
+# weighting or model. See app/services/community_priority.py.
+# ---------------------------------------------------------------------------
+
+
+class CommunityPriorityReason(str, enum.Enum):
+    NO_ROOFTOP_SOLAR = "NO_ROOFTOP_SOLAR"
+    ENERGY_DEFICIT = "ENERGY_DEFICIT"
+    LOCAL_POSTCODE = "LOCAL_POSTCODE"
+    COMMUNITY_SOURCE = "COMMUNITY_SOURCE"
+
+
+class CommunityPriorityTier(str, enum.Enum):
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    STANDARD = "STANDARD"
+
+
+class ListingCommunityPriority(SQLModel):
+    listing_id: uuid.UUID
+    score: int
+    tier: CommunityPriorityTier
+    reasons: list[CommunityPriorityReason]
+
+
+# ---------------------------------------------------------------------------
+# Community Energy — reviewer-facing aggregate impact stats. Plain
+# count/sum/group-by over existing tables; see app/services/community_impact.py.
+# ---------------------------------------------------------------------------
+
+
+class PostcodeActivity(SQLModel):
+    postcode: str
+    total_kwh: Decimal
+
+
+class CommunityEnergyStats(SQLModel):
+    energy_traded_kwh: Decimal
+    households_participating: int
+    residential_buyers_without_solar: int
+    battery_energy_shared_kwh: Decimal
+    energy_bank_requests: int
+    highest_demand_postcode: PostcodeActivity | None
+    highest_supply_postcode: PostcodeActivity | None

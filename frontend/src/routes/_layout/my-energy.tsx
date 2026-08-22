@@ -6,6 +6,7 @@ import { Suspense } from "react"
 
 import { DashboardService } from "@/client"
 import { BatteryStorageCard } from "@/components/Common/BatteryStorageCard"
+import { LocalEnergyContext } from "@/components/Common/LocalEnergyContext"
 import { StatCard } from "@/components/Common/StatCard"
 import SellToGrid from "@/components/MyEnergy/SellToGrid"
 import PendingDashboard from "@/components/Pending/PendingDashboard"
@@ -109,6 +110,7 @@ function MyEnergy() {
       <Suspense fallback={<PendingDashboard />}>
         <MyEnergyContent />
       </Suspense>
+      <LocalEnergyContext />
     </div>
   )
 }

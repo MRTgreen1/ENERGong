@@ -15,8 +15,11 @@ import {
   ListingFilters,
   type ListingFiltersState,
 } from "@/components/Marketplace/ListingFilters"
+import { useMarketplacePriority } from "@/components/Marketplace/useMarketplacePriority"
 import PendingListings from "@/components/Pending/PendingListings"
 import { Button } from "@/components/ui/button"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Label } from "@/components/ui/label"
 import useAuth from "@/hooks/useAuth"
 
 function getListingsQueryOptions() {
@@ -61,6 +64,9 @@ function ListingsContent() {
     defaultListingFilters,
   )
   const [buyListing, setBuyListing] = useState<ListingCardData | null>(null)
+  const [prioritizeCommunityAccess, setPrioritizeCommunityAccess] =
+    useState(false)
+  const { data: priorities } = useMarketplacePriority()
 
   const tableData: ListingCardData[] = listings.map((listing) => ({
     ...listing,
@@ -92,15 +98,51 @@ function ListingsContent() {
     })
   }, [tableData, filters])
 
+  // Priority is the primary sort key and price the tiebreaker — price is
+  // never made irrelevant, just secondary while this is switched on.
+  const sorted = useMemo(() => {
+    if (!prioritizeCommunityAccess || !priorities) return filtered
+    const scoreByListing = new Map(
+      priorities.map((p) => [p.listing_id, p.score]),
+    )
+    return [...filtered].sort((a, b) => {
+      const scoreDiff =
+        (scoreByListing.get(b.id) ?? 0) - (scoreByListing.get(a.id) ?? 0)
+      if (scoreDiff !== 0) return scoreDiff
+      return Number(a.price_per_kwh) - Number(b.price_per_kwh)
+    })
+  }, [filtered, prioritizeCommunityAccess, priorities])
+
   return (
     <div className="flex flex-col gap-4">
       <ListingFilters value={filters} onChange={setFilters} />
 
-      {filtered.length === 0 ? (
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="prioritize-community-access"
+            checked={prioritizeCommunityAccess}
+            onCheckedChange={(checked) =>
+              setPrioritizeCommunityAccess(checked === true)
+            }
+          />
+          <Label htmlFor="prioritize-community-access" className="font-normal">
+            Prioritise community access
+          </Label>
+        </div>
+        <p className="pl-6 text-xs text-muted-foreground">
+          Ranks listings using EnerGong Community Priority — a prototype
+          mechanism (not an official Wollongong Council metric) for improving
+          access for buyers without their own solar. Price stays visible either
+          way.
+        </p>
+      </div>
+
+      {sorted.length === 0 ? (
         <EmptyMarketplace filtered={tableData.length > 0} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((listing) => (
+          {sorted.map((listing) => (
             <ListingCard
               key={listing.id}
               listing={listing}

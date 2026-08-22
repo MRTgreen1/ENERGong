@@ -13,8 +13,10 @@ from app.models import (
     EnergyListing,
     EnergyReading,
     EnergyRequest,
+    PostcodeEnergyStats,
     Transaction,
     User,
+    UserProfile,
 )
 from tests.utils.user import authentication_token_from_email
 from tests.utils.utils import get_superuser_token_headers
@@ -34,6 +36,8 @@ def db() -> Generator[Session, None, None]:
             EnergyReading,
             EnergyListing,
             BatteryState,
+            UserProfile,
+            PostcodeEnergyStats,
             User,
         ):
             session.exec(delete(model))

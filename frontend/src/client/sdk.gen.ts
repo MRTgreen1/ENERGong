@@ -3,7 +3,60 @@
 import type { CancelablePromise } from './core/CancelablePromise';
 import { OpenAPI } from './core/OpenAPI';
 import { request as __request } from './core/request';
-import type { DashboardReadDashboardResponse, EnergyBankCreateEnergyBankRequestData, EnergyBankCreateEnergyBankRequestResponse, EnergyBankReadEnergyBankRequestData, EnergyBankReadEnergyBankRequestResponse, EnergyBankReadUserEnergyBankRequestsData, EnergyBankReadUserEnergyBankRequestsResponse, GridSellToGridData, GridSellToGridResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MarketplaceListListingsData, MarketplaceListListingsResponse, MarketplaceReadListingData, MarketplaceReadListingResponse, MarketplaceCreateListingData, MarketplaceCreateListingResponse, MarketplaceCancelListingData, MarketplaceCancelListingResponse, NgoListPendingRequestsResponse, NgoApproveRequestData, NgoApproveRequestResponse, NgoRejectRequestData, NgoRejectRequestResponse, PricingReadReferencePriceResponse, PricingReadPriceBandResponse, PrivateCreateUserData, PrivateCreateUserResponse, TransactionsCreateTransactionData, TransactionsCreateTransactionResponse, TransactionsReadTransactionData, TransactionsReadTransactionResponse, TransactionsReadUserTransactionsData, TransactionsReadUserTransactionsResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+import type { CommunityReadCommunityImpactResponse, CommunityListPostcodesResponse, CommunityReadPostcodeData, CommunityReadPostcodeResponse, DashboardReadDashboardResponse, DashboardReadDashboardHistoryResponse, EnergyBankCreateEnergyBankRequestData, EnergyBankCreateEnergyBankRequestResponse, EnergyBankReadEnergyBankRequestData, EnergyBankReadEnergyBankRequestResponse, EnergyBankReadUserEnergyBankRequestsData, EnergyBankReadUserEnergyBankRequestsResponse, GridSellToGridData, GridSellToGridResponse, LoginLoginAccessTokenData, LoginLoginAccessTokenResponse, LoginTestTokenResponse, LoginRecoverPasswordData, LoginRecoverPasswordResponse, LoginResetPasswordData, LoginResetPasswordResponse, LoginRecoverPasswordHtmlContentData, LoginRecoverPasswordHtmlContentResponse, MarketplaceListListingsData, MarketplaceListListingsResponse, MarketplaceReadMarketplacePriorityResponse, MarketplaceReadListingData, MarketplaceReadListingResponse, MarketplaceCreateListingData, MarketplaceCreateListingResponse, MarketplaceCancelListingData, MarketplaceCancelListingResponse, NgoListPendingRequestsResponse, NgoApproveRequestData, NgoApproveRequestResponse, NgoRejectRequestData, NgoRejectRequestResponse, PricingReadReferencePriceResponse, PricingReadPriceBandResponse, PrivateCreateUserData, PrivateCreateUserResponse, ProfileReadMyProfileResponse, ProfileUpsertMyProfileData, ProfileUpsertMyProfileResponse, TransactionsCreateTransactionData, TransactionsCreateTransactionResponse, TransactionsReadTransactionData, TransactionsReadTransactionResponse, TransactionsReadUserTransactionsData, TransactionsReadUserTransactionsResponse, UsersReadUsersData, UsersReadUsersResponse, UsersCreateUserData, UsersCreateUserResponse, UsersReadUserMeResponse, UsersDeleteUserMeResponse, UsersUpdateUserMeData, UsersUpdateUserMeResponse, UsersUpdatePasswordMeData, UsersUpdatePasswordMeResponse, UsersRegisterUserData, UsersRegisterUserResponse, UsersReadUserByIdData, UsersReadUserByIdResponse, UsersUpdateUserData, UsersUpdateUserResponse, UsersDeleteUserData, UsersDeleteUserResponse, UtilsTestEmailData, UtilsTestEmailResponse, UtilsHealthCheckResponse } from './types.gen';
+
+export class CommunityService {
+    /**
+     * Read Community Impact
+     * Reviewer-facing Community Energy impact summary — plain aggregates over
+     * trades, Energy Bank requests, and the imported postcode dataset. A
+     * prototype mechanism, not an official Wollongong Council metric.
+     * @returns CommunityEnergyStats Successful Response
+     * @throws ApiError
+     */
+    public static readCommunityImpact(): CancelablePromise<CommunityReadCommunityImpactResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/community/impact'
+        });
+    }
+    
+    /**
+     * List Postcodes
+     * 2021/22 community-level electricity stats for every imported postcode.
+     *
+     * Aggregate council data, not individual smart-meter readings.
+     * @returns PostcodeEnergyContext Successful Response
+     * @throws ApiError
+     */
+    public static listPostcodes(): CancelablePromise<CommunityListPostcodesResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/community/postcodes'
+        });
+    }
+    
+    /**
+     * Read Postcode
+     * 2021/22 community-level electricity stats for a single postcode.
+     * @param data The data for the request.
+     * @param data.postcode
+     * @returns PostcodeEnergyContext Successful Response
+     * @throws ApiError
+     */
+    public static readPostcode(data: CommunityReadPostcodeData): CancelablePromise<CommunityReadPostcodeResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/community/postcodes/{postcode}',
+            path: {
+                postcode: data.postcode
+            },
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
 
 export class DashboardService {
     /**
@@ -17,6 +70,21 @@ export class DashboardService {
         return __request(OpenAPI, {
             method: 'GET',
             url: '/api/v1/dashboard'
+        });
+    }
+    
+    /**
+     * Read Dashboard History
+     * The logged-in user's smart-meter readings for the most recent day on
+     * record, oldest first — the source data for the production-vs-usage
+     * chart. Empty if this account has no persisted reading history yet.
+     * @returns EnergyReadingPublic Successful Response
+     * @throws ApiError
+     */
+    public static readDashboardHistory(): CancelablePromise<DashboardReadDashboardHistoryResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/dashboard/history'
         });
     }
 }
@@ -229,6 +297,22 @@ export class MarketplaceService {
     }
     
     /**
+     * Read Marketplace Priority
+     * EnerGong Community Priority: a transparent, additive equity score for
+     * every active listing, computed for the logged-in buyer. Not an official
+     * Wollongong Council metric — a prototype mechanism for improving
+     * equitable access to local energy. See app/services/community_priority.py.
+     * @returns ListingCommunityPriority Successful Response
+     * @throws ApiError
+     */
+    public static readMarketplacePriority(): CancelablePromise<MarketplaceReadMarketplacePriorityResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/marketplace/priority'
+        });
+    }
+    
+    /**
      * Read Listing
      * Get a single listing.
      * @param data The data for the request.
@@ -390,6 +474,42 @@ export class PrivateService {
         return __request(OpenAPI, {
             method: 'POST',
             url: '/api/v1/private/users/',
+            body: data.requestBody,
+            mediaType: 'application/json',
+            errors: {
+                422: 'Validation Error'
+            }
+        });
+    }
+}
+
+export class ProfileService {
+    /**
+     * Read My Profile
+     * The logged-in user's Community Profile, or null if they haven't set one
+     * up yet — no separate "not found" handling required on the client.
+     * @returns unknown Successful Response
+     * @throws ApiError
+     */
+    public static readMyProfile(): CancelablePromise<ProfileReadMyProfileResponse> {
+        return __request(OpenAPI, {
+            method: 'GET',
+            url: '/api/v1/profile/me'
+        });
+    }
+    
+    /**
+     * Upsert My Profile
+     * Create or replace the logged-in user's Community Profile.
+     * @param data The data for the request.
+     * @param data.requestBody
+     * @returns UserProfilePublic Successful Response
+     * @throws ApiError
+     */
+    public static upsertMyProfile(data: ProfileUpsertMyProfileData): CancelablePromise<ProfileUpsertMyProfileResponse> {
+        return __request(OpenAPI, {
+            method: 'PUT',
+            url: '/api/v1/profile/me',
             body: data.requestBody,
             mediaType: 'application/json',
             errors: {

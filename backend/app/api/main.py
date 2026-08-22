@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.api.routes import (
+    community,
     dashboard,
     energy_bank,
     grid,
@@ -9,6 +10,7 @@ from app.api.routes import (
     ngo,
     pricing,
     private,
+    profile,
     transactions,
     users,
     utils,
@@ -26,6 +28,8 @@ api_router.include_router(dashboard.router)
 api_router.include_router(energy_bank.router)
 api_router.include_router(ngo.router)
 api_router.include_router(pricing.router)
+api_router.include_router(profile.router)
+api_router.include_router(community.router)
 
 
 if settings.ENVIRONMENT == "local":
