@@ -59,3 +59,33 @@ def test_normal_user_cannot_approve(
     )
 
     assert response.status_code == 403
+
+
+def test_ngo_can_reject_request(client: TestClient, db: Session) -> None:
+    ngo_headers = _create_ngo_headers(client, db)
+    request_id = _create_pending_request_id(db)
+
+    response = client.post(
+        f"/api/v1/ngo/requests/{request_id}/reject",
+        headers=ngo_headers,
+        json={"rejection_reason": "No supply available in this area"},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["status"] == EnergyRequestStatus.REJECTED.value
+    assert data["rejection_reason"] == "No supply available in this area"
+
+
+def test_normal_user_cannot_reject(
+    client: TestClient, db: Session, normal_user_token_headers: dict[str, str]
+) -> None:
+    request_id = _create_pending_request_id(db)
+
+    response = client.post(
+        f"/api/v1/ngo/requests/{request_id}/reject",
+        headers=normal_user_token_headers,
+        json={"rejection_reason": "test"},
+    )
+
+    assert response.status_code == 403
