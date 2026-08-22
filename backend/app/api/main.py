@@ -7,6 +7,7 @@ from app.api.routes import (
     login,
     marketplace,
     ngo,
+    pricing,
     private,
     transactions,
     users,
@@ -24,6 +25,7 @@ api_router.include_router(grid.router)
 api_router.include_router(dashboard.router)
 api_router.include_router(energy_bank.router)
 api_router.include_router(ngo.router)
+api_router.include_router(pricing.router)
 
 
 if settings.ENVIRONMENT == "local":
