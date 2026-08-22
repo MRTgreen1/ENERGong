@@ -2,6 +2,7 @@ import enum
 import uuid
 from datetime import datetime, timezone
 from decimal import Decimal
+from typing import Literal
 
 from pydantic import EmailStr, model_validator
 from sqlalchemy import CheckConstraint, DateTime, Numeric
@@ -17,6 +18,9 @@ class UserBase(SQLModel):
     email: EmailStr = Field(unique=True, index=True, max_length=255)
     is_active: bool = True
     is_superuser: bool = False
+    # NGO/Energy Bank reviewer flag. Same additive pattern as is_superuser —
+    # not a full role system, just a second boolean a superuser can grant.
+    is_energy_bank: bool = False
     full_name: str | None = Field(default=None, max_length=255)
 
 
@@ -390,6 +394,10 @@ class EnergyRequestCreate(SQLModel):
     urgency: RequestUrgency
 
 
+class EnergyRequestRejectBody(SQLModel):
+    rejection_reason: str = Field(max_length=500)
+
+
 class EnergyRequestReview(SQLModel):
     status: EnergyRequestStatus
     rejection_reason: str | None = Field(default=None, max_length=500)
@@ -460,3 +468,31 @@ class BatteryState(BatteryStateBase, table=True):
         default_factory=get_datetime_utc,
         sa_type=DateTime(timezone=True),  # type: ignore
     )
+
+
+# ---------------------------------------------------------------------------
+# Response-only schemas: dashboard summary and the marketplace/Energy-Bank
+# fallback search. Neither backs a table.
+# ---------------------------------------------------------------------------
+
+
+class DashboardSummary(SQLModel):
+    generation_kwh: Decimal
+    export_kwh: Decimal
+    usage_kwh: Decimal
+    import_kwh: Decimal
+    surplus_kwh: Decimal
+    deficit_kwh: Decimal
+    available_energy_kwh: Decimal
+    energy_balance_kwh: Decimal
+    active_listings: list[EnergyListingPublic]
+    recent_transactions: list[TransactionPublic]
+    # Only present for users with a BatteryState row.
+    stored_energy_kwh: Decimal | None = None
+    available_stored_energy_kwh: Decimal | None = None
+
+
+class EnergySourceResult(SQLModel):
+    source: Literal["MARKETPLACE", "ENERGY_BANK"]
+    listings: list[EnergyListingPublic] = []
+    message: str
