@@ -101,14 +101,14 @@ def test_flow_solar_listing_purchase_and_credit(
     assert create_resp.status_code == 200
     listing_id = create_resp.json()["id"]
 
-    browse_resp = client.get("/api/v1/marketplace/listings", headers=buyer_headers)
+    browse_resp = client.get("/api/v1/marketplace", headers=buyer_headers)
     assert browse_resp.status_code == 200
     assert any(listing["id"] == listing_id for listing in browse_resp.json())
 
     purchase_resp = client.post(
-        f"/api/v1/marketplace/listings/{listing_id}/purchase",
+        "/api/v1/transactions",
         headers=buyer_headers,
-        json={"amount_kwh": "4"},
+        json={"listing_id": listing_id, "amount_kwh": "4"},
     )
     assert purchase_resp.status_code == 200
     transaction = purchase_resp.json()
@@ -117,7 +117,7 @@ def test_flow_solar_listing_purchase_and_credit(
     assert transaction["seller_id"] == str(seller.id)
     assert transaction["listing_id"] == listing_id
 
-    updated_resp = client.get(f"/api/v1/marketplace/listings/{listing_id}")
+    updated_resp = client.get(f"/api/v1/marketplace/{listing_id}")
     assert updated_resp.status_code == 200
     updated_listing = updated_resp.json()
     assert Decimal(str(updated_listing["remaining_kwh"])) == Decimal("6")
@@ -163,9 +163,9 @@ def test_flow_battery_listing_purchase_reduces_balance(
     listing_id = create_resp.json()["id"]
 
     purchase_resp = client.post(
-        f"/api/v1/marketplace/listings/{listing_id}/purchase",
+        "/api/v1/transactions",
         headers=buyer_headers,
-        json={"amount_kwh": "4"},
+        json={"listing_id": listing_id, "amount_kwh": "4"},
     )
     assert purchase_resp.status_code == 200
     assert purchase_resp.json()["transaction_type"] == "PEER_TRADE"
