@@ -1,11 +1,12 @@
-import { useSuspenseQuery } from "@tanstack/react-query"
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query"
 import { createFileRoute, Link } from "@tanstack/react-router"
-import { Sun, TrendingDown, TrendingUp, Zap } from "lucide-react"
+import { MapPin, Sun, TrendingDown, TrendingUp, Zap } from "lucide-react"
 import { Suspense } from "react"
 
-import { DashboardService } from "@/client"
+import { DashboardService, ProfileService } from "@/client"
 import { BatteryStorageCard } from "@/components/Common/BatteryStorageCard"
-import { EnergyBalanceBar } from "@/components/Common/EnergyBalanceBar"
+import { CommunityProfileNudge } from "@/components/Common/CommunityProfileNudge"
+import { ProductionUsageChart } from "@/components/Common/ProductionUsageChart"
 import { StatCard } from "@/components/Common/StatCard"
 import { StatusBadge } from "@/components/Common/StatusBadge"
 import CreateListing from "@/components/Marketplace/CreateListing"
@@ -22,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import useAuth from "@/hooks/useAuth"
+import { useLocalContextLabel } from "@/hooks/useLocalContextLabel"
 import { formatKwh, formatPrice } from "@/utils"
 
 function getDashboardQueryOptions() {
@@ -38,8 +40,39 @@ export const Route = createFileRoute("/_layout/dashboard")({
   }),
 })
 
+function getDashboardHistoryQueryOptions() {
+  return {
+    queryFn: () => DashboardService.readDashboardHistory(),
+    queryKey: ["dashboard-history"],
+  }
+}
+
+function LocalContextLine() {
+  const { data: profile } = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => ProfileService.readMyProfile(),
+  })
+  const localContext = useLocalContextLabel(profile?.postcode)
+
+  if (!profile?.postcode) return null
+
+  return (
+    <p className="flex items-center gap-1.5 text-sm text-muted-foreground">
+      <MapPin className="size-3.5" />
+      {profile.postcode}
+      {profile.suburb ? ` · ${profile.suburb}` : null}
+      {localContext ? (
+        <span className="text-muted-foreground/70">
+          &middot; Local energy activity: {localContext.label.toLowerCase()}
+        </span>
+      ) : null}
+    </p>
+  )
+}
+
 function DashboardContent() {
   const { data: summary } = useSuspenseQuery(getDashboardQueryOptions())
+  const { data: history } = useSuspenseQuery(getDashboardHistoryQueryOptions())
 
   const surplus = Number(summary.surplus_kwh)
   const deficit = Number(summary.deficit_kwh)
@@ -104,13 +137,10 @@ function DashboardContent() {
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle>Generation vs usage</CardTitle>
+            <CardTitle>Production vs Usage</CardTitle>
           </CardHeader>
           <CardContent>
-            <EnergyBalanceBar
-              generationKwh={Number(summary.generation_kwh)}
-              usageKwh={Number(summary.usage_kwh)}
-            />
+            <ProductionUsageChart readings={history} />
           </CardContent>
         </Card>
 
@@ -244,13 +274,16 @@ function Dashboard() {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl truncate max-w-sm">
+        <h1 className="text-2xl font-semibold">
           Hi, {currentUser?.full_name || currentUser?.email} 👋
         </h1>
         <p className="text-muted-foreground">
           Here's how your energy is looking today
         </p>
+        <LocalContextLine />
       </div>
+
+      <CommunityProfileNudge />
 
       <Suspense fallback={<PendingDashboard />}>
         <DashboardContent />
