@@ -9,6 +9,20 @@ export type Body_login_login_access_token = {
     client_secret?: (string | null);
 };
 
+export type CommunityEnergyStats = {
+    energy_traded_kwh: string;
+    households_participating: number;
+    residential_buyers_without_solar: number;
+    battery_energy_shared_kwh: string;
+    energy_bank_requests: number;
+    highest_demand_postcode: (PostcodeActivity | null);
+    highest_supply_postcode: (PostcodeActivity | null);
+};
+
+export type CommunityPriorityReason = 'NO_ROOFTOP_SOLAR' | 'ENERGY_DEFICIT' | 'LOCAL_POSTCODE' | 'COMMUNITY_SOURCE';
+
+export type CommunityPriorityTier = 'HIGH' | 'MEDIUM' | 'STANDARD';
+
 export type DashboardSummary = {
     generation_kwh: string;
     export_kwh: string;
@@ -23,6 +37,8 @@ export type DashboardSummary = {
     stored_energy_kwh?: (string | null);
     available_stored_energy_kwh?: (string | null);
 };
+
+export type DataQuality = 'MEASURED' | 'ESTIMATED' | 'MISSING';
 
 export type EnergyListingCreate = {
     amount_kwh: (number | string);
@@ -42,6 +58,22 @@ export type EnergyListingPublic = {
     id: string;
     created_at: string;
 };
+
+export type EnergyReadingPublic = {
+    user_id: string;
+    timestamp: string;
+    generation_kwh: string;
+    usage_kwh: string;
+    import_kwh: string;
+    export_kwh: string;
+    reference_price_per_kwh?: (string | null);
+    source?: EnergyReadingSource;
+    data_quality?: DataQuality;
+    id: string;
+    created_at: string;
+};
+
+export type EnergyReadingSource = 'MOCK' | 'LOCALVOLTS' | 'MANUAL';
 
 export type EnergyRequestCreate = {
     amount_kwh: (number | string);
@@ -68,13 +100,24 @@ export type EnergyRequestRejectBody = {
 
 export type EnergyRequestStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
+export type EnergySourceType = 'SOLAR' | 'BATTERY' | 'GRID_ONLY' | 'SOLAR_AND_BATTERY';
+
 export type GridSaleCreate = {
     amount_kwh: (number | string);
     price_per_kwh: (number | string);
 };
 
+export type HousingType = 'HOUSE' | 'APARTMENT' | 'TOWNHOUSE' | 'OTHER';
+
 export type HTTPValidationError = {
     detail?: Array<ValidationError>;
+};
+
+export type ListingCommunityPriority = {
+    listing_id: string;
+    score: number;
+    tier: CommunityPriorityTier;
+    reasons: Array<CommunityPriorityReason>;
 };
 
 export type ListingStatus = 'ACTIVE' | 'PARTIALLY_FILLED' | 'SOLD' | 'CANCELLED';
@@ -89,6 +132,31 @@ export type NewPassword = {
 };
 
 export type PeerType = 'RESIDENTIAL' | 'COMMERCIAL' | 'INDUSTRIAL' | 'BATTERY';
+
+export type PostcodeActivity = {
+    postcode: string;
+    total_kwh: string;
+};
+
+export type PostcodeEnergyContext = {
+    postcode: string;
+    period?: string;
+    total_mwh: string;
+    domestic_mwh: string;
+    controlled_load_mwh: string;
+    commercial_mwh: string;
+    industrial_mwh: string;
+    total_customers: number;
+    domestic_customers: number;
+    controlled_load_customers: number;
+    commercial_customers: number;
+    industrial_customers: number;
+    id: string;
+    mwh_per_customer: string;
+    domestic_share: string;
+    commercial_share: string;
+    industrial_share: string;
+};
 
 export type PricingBand = {
     minimum_price_per_kwh: string;
@@ -154,6 +222,31 @@ export type UserCreate = {
     password: string;
 };
 
+export type UserProfileCreate = {
+    postcode: string;
+    suburb: string;
+    housing_type: HousingType;
+    energy_source: EnergySourceType;
+    has_rooftop_solar?: boolean;
+    has_battery?: boolean;
+    preferred_energy_source?: (EnergySourceType | null);
+    willing_to_share_energy?: (boolean | null);
+};
+
+export type UserProfilePublic = {
+    user_id: string;
+    postcode: string;
+    suburb: string;
+    housing_type: HousingType;
+    energy_source: EnergySourceType;
+    has_rooftop_solar?: boolean;
+    has_battery?: boolean;
+    preferred_energy_source?: (EnergySourceType | null);
+    willing_to_share_energy?: (boolean | null);
+    id: string;
+    updated_at: string;
+};
+
 export type UserPublic = {
     email: string;
     is_active?: boolean;
@@ -199,7 +292,19 @@ export type ValidationError = {
     };
 };
 
+export type CommunityReadCommunityImpactResponse = (CommunityEnergyStats);
+
+export type CommunityListPostcodesResponse = (Array<PostcodeEnergyContext>);
+
+export type CommunityReadPostcodeData = {
+    postcode: string;
+};
+
+export type CommunityReadPostcodeResponse = (PostcodeEnergyContext);
+
 export type DashboardReadDashboardResponse = (DashboardSummary);
+
+export type DashboardReadDashboardHistoryResponse = (Array<EnergyReadingPublic>);
 
 export type EnergyBankCreateEnergyBankRequestData = {
     requestBody: EnergyRequestCreate;
@@ -258,6 +363,8 @@ export type MarketplaceListListingsData = {
 
 export type MarketplaceListListingsResponse = (Array<EnergyListingPublic>);
 
+export type MarketplaceReadMarketplacePriorityResponse = (Array<ListingCommunityPriority>);
+
 export type MarketplaceReadListingData = {
     listingId: string;
 };
@@ -300,6 +407,14 @@ export type PrivateCreateUserData = {
 };
 
 export type PrivateCreateUserResponse = (UserPublic);
+
+export type ProfileReadMyProfileResponse = ((UserProfilePublic | null));
+
+export type ProfileUpsertMyProfileData = {
+    requestBody: UserProfileCreate;
+};
+
+export type ProfileUpsertMyProfileResponse = (UserProfilePublic);
 
 export type TransactionsCreateTransactionData = {
     requestBody: PurchaseRequest;
