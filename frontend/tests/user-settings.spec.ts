@@ -4,7 +4,7 @@ import { createUser } from "./utils/privateApi.ts"
 import { randomEmail, randomPassword } from "./utils/random"
 import { logInUser, logOutUser } from "./utils/user"
 
-const tabs = ["My profile", "Password", "Danger zone"]
+const tabs = ["My profile", "Community Profile", "Password", "Danger zone"]
 
 test("My profile tab is active by default", async ({ page }) => {
   await page.goto("/settings")
@@ -82,6 +82,51 @@ test.describe("Edit user email", () => {
     await expect(page.getByText("User updated successfully")).toBeVisible()
     await expect(
       page.locator("form").getByText(updatedEmail, { exact: true }),
+    ).toBeVisible()
+  })
+})
+
+test.describe("Community Profile", () => {
+  test.use({ storageState: { cookies: [], origins: [] } })
+
+  test("Fill and save persists after reload", async ({ page }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    await createUser({ email, password })
+    await logInUser(page, email, password)
+    await page.goto("/settings")
+    await page.getByRole("tab", { name: "Community Profile" }).click()
+
+    await page.getByLabel("Postcode").fill("2500")
+    await page.getByLabel("Suburb").fill("Wollongong")
+    await page.getByLabel("Housing type").click()
+    await page.getByRole("option", { name: "Apartment" }).click()
+    await page.getByLabel("Current energy source").click()
+    await page.getByRole("option", { name: "Grid only" }).click()
+    await page.getByRole("button", { name: "Save" }).click()
+
+    await expect(page.getByText("Community Profile saved")).toBeVisible()
+
+    await page.reload()
+    await page.getByRole("tab", { name: "Community Profile" }).click()
+    await expect(page.getByLabel("Postcode")).toHaveValue("2500")
+    await expect(page.getByLabel("Suburb")).toHaveValue("Wollongong")
+  })
+
+  test("Invalid postcode shows a validation error", async ({ page }) => {
+    const email = randomEmail()
+    const password = randomPassword()
+    await createUser({ email, password })
+    await logInUser(page, email, password)
+    await page.goto("/settings")
+    await page.getByRole("tab", { name: "Community Profile" }).click()
+
+    await page.getByLabel("Postcode").fill("abc")
+    await page.getByLabel("Suburb").fill("Wollongong")
+    await page.getByRole("button", { name: "Save" }).click()
+
+    await expect(
+      page.getByText("Enter a 4-digit Australian postcode"),
     ).toBeVisible()
   })
 })
