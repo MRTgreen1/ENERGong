@@ -31,7 +31,49 @@ _PROFILES: list[_MockProfile] = [
 ]
 
 
+# ---------------------------------------------------------------------------
+# Fixed identities for the hackathon demo cast (see app/initial_data.py).
+# Pinned here — rather than left to the hash below — so the seed script can
+# create users with these exact ids and know in advance which persona (and
+# therefore which surplus/deficit numbers) each one will resolve to. Checked
+# before the hash fallback; every other user_id is unaffected.
+# ---------------------------------------------------------------------------
+
+DEMO_SOLAR_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000001")
+DEMO_BUYER_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000002")
+DEMO_BATTERY_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000003")
+DEMO_COMMERCIAL_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000004")
+DEMO_INDUSTRIAL_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000005")
+
+_DEMO_PROFILES: dict[uuid.UUID, _MockProfile] = {
+    # Alice Solar — high daytime generation, comfortable surplus.
+    DEMO_SOLAR_USER_ID: _MockProfile(
+        PeerType.RESIDENTIAL, Decimal("18.0"), Decimal("6.5"), Decimal("0")
+    ),
+    # Bob Energy — little/no solar, higher usage -> frequent deficit.
+    DEMO_BUYER_USER_ID: _MockProfile(
+        PeerType.RESIDENTIAL, Decimal("0.8"), Decimal("14.0"), Decimal("0")
+    ),
+    # Wollongong Community Battery — no generation/usage of its own; storage
+    # lives in BatteryState, not here (battery_storage_kwh is unused below).
+    DEMO_BATTERY_USER_ID: _MockProfile(
+        PeerType.BATTERY, Decimal("0"), Decimal("0"), Decimal("0")
+    ),
+    # Wollongong Solar Business — bigger surplus than the residential seller.
+    DEMO_COMMERCIAL_USER_ID: _MockProfile(
+        PeerType.COMMERCIAL, Decimal("45.0"), Decimal("14.0"), Decimal("0")
+    ),
+    # Wollongong Industry — large, consistent consumption, little generation.
+    DEMO_INDUSTRIAL_USER_ID: _MockProfile(
+        PeerType.INDUSTRIAL, Decimal("2.0"), Decimal("60.0"), Decimal("0")
+    ),
+}
+
+
 def _profile_for(user_id: uuid.UUID) -> _MockProfile:
+    demo_profile = _DEMO_PROFILES.get(user_id)
+    if demo_profile is not None:
+        return demo_profile
     index = sum(user_id.bytes) % len(_PROFILES)
     return _PROFILES[index]
 
