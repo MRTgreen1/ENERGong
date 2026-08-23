@@ -21,7 +21,6 @@ import {
 import { DataTable } from "@/components/Common/DataTable"
 import { PageHead } from "@/components/Common/PageHead"
 import { StatCard } from "@/components/Common/StatCard"
-import { CommunityEnergyMap } from "@/components/EnergyBank/CommunityEnergyMap"
 import { columns } from "@/components/EnergyBank/columns"
 import { RequestReviewCard } from "@/components/EnergyBank/RequestReviewCard"
 import RequestSupport from "@/components/EnergyBank/RequestSupport"
@@ -176,12 +175,6 @@ function CommunityEnergyContent() {
 
       <Suspense fallback={<Skeleton className="h-96 w-full rounded-2xl" />}>
         <SuburbEquity />
-      </Suspense>
-
-      <Suspense
-        fallback={<Skeleton className="h-[480px] w-full rounded-2xl" />}
-      >
-        <CommunityEnergyMap />
       </Suspense>
     </div>
   )

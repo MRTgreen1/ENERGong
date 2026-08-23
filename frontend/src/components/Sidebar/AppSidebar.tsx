@@ -2,6 +2,7 @@ import { Link as RouterLink } from "@tanstack/react-router"
 import {
   Landmark,
   LayoutGrid,
+  Map as MapIcon,
   Receipt,
   ShoppingCart,
   Users,
@@ -45,6 +46,11 @@ const baseItems: Item[] = [
     icon: Landmark,
     title: "Energy Bank",
     path: "/energy-bank",
+  },
+  {
+    icon: MapIcon,
+    title: "Community Map",
+    path: "/community-map",
   },
 ]
 

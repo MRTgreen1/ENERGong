@@ -146,7 +146,7 @@ export function CommunityEnergyMap() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-sm font-normal text-muted-foreground">
           <Radio className="size-4 text-primary" />
-          Community Energy Map — Wombarra
+          Wombarra zone substation area
         </CardTitle>
         <p className="text-xs text-muted-foreground">
           {wombarraEnergyMap.meta.note} Source: {wombarraEnergyMap.meta.source}.
