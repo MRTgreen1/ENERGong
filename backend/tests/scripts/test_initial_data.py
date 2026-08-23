@@ -13,6 +13,7 @@ from app.services.energy_provider.mock_provider import (
     DEMO_COMMERCIAL_USER_ID,
     DEMO_INDUSTRIAL_USER_ID,
     DEMO_SOLAR_USER_ID,
+    DEMO_WOMBARRA_USER_ID,
     MockEnergyProvider,
 )
 
@@ -26,6 +27,7 @@ def test_seed_creates_expected_demo_users(db: Session) -> None:
         (DEMO_BATTERY_USER_ID, "demo-battery@example.com"),
         (DEMO_COMMERCIAL_USER_ID, "demo-commercial@example.com"),
         (DEMO_INDUSTRIAL_USER_ID, "demo-industrial@example.com"),
+        (DEMO_WOMBARRA_USER_ID, "demo-wombarra@example.com"),
     ):
         user = db.get(User, user_id)
         assert user is not None
@@ -111,3 +113,11 @@ def test_seeded_listings_retrievable_via_marketplace_api(
     assert str(DEMO_SOLAR_USER_ID) in seller_ids
     assert str(DEMO_BATTERY_USER_ID) in seller_ids
     assert str(DEMO_COMMERCIAL_USER_ID) in seller_ids
+
+    wombarra_listings = [
+        listing
+        for listing in listings
+        if listing["seller_id"] == str(DEMO_WOMBARRA_USER_ID)
+    ]
+    assert len(wombarra_listings) == 1
+    assert wombarra_listings[0]["postcode"] == "2515"
