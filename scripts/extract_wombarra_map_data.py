@@ -44,9 +44,7 @@ logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SOURCE_HTML = REPO_ROOT / "data" / "wombarra.html"
-OUTPUT_JSON = (
-    REPO_ROOT / "frontend" / "src" / "data" / "wombarraEnergyMap.json"
-)
+OUTPUT_JSON = REPO_ROOT / "frontend" / "src" / "data" / "wombarraEnergyMap.json"
 
 # Feeder branding straight from the source map's own legend (dark/HV shade),
 # so the extracted map still reads as "the Wombarra feeders" rather than an
