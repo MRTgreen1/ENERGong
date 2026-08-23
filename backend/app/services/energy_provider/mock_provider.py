@@ -44,6 +44,7 @@ DEMO_BUYER_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000002")
 DEMO_BATTERY_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000003")
 DEMO_COMMERCIAL_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000004")
 DEMO_INDUSTRIAL_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000005")
+DEMO_WOMBARRA_USER_ID = uuid.UUID("d0000000-0000-4000-8000-000000000006")
 
 _DEMO_PROFILES: dict[uuid.UUID, _MockProfile] = {
     # Alice Solar — high daytime generation, comfortable surplus.
@@ -66,6 +67,11 @@ _DEMO_PROFILES: dict[uuid.UUID, _MockProfile] = {
     # Wollongong Industry — large, consistent consumption, little generation.
     DEMO_INDUSTRIAL_USER_ID: _MockProfile(
         PeerType.INDUSTRIAL, Decimal("2.0"), Decimal("60.0"), Decimal("0")
+    ),
+    # Wombarra Community Solar — postcode 2515, feeds the Community Energy
+    # Map's "EnerGong live data" panel with a real (non-empty) listing.
+    DEMO_WOMBARRA_USER_ID: _MockProfile(
+        PeerType.RESIDENTIAL, Decimal("9.0"), Decimal("3.5"), Decimal("0")
     ),
 }
 

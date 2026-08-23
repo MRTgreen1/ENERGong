@@ -21,6 +21,7 @@ import { Route as LayoutMyEnergyRouteImport } from './routes/_layout/my-energy'
 import { Route as LayoutMarketplaceRouteImport } from './routes/_layout/marketplace'
 import { Route as LayoutEnergyBankRouteImport } from './routes/_layout/energy-bank'
 import { Route as LayoutDashboardRouteImport } from './routes/_layout/dashboard'
+import { Route as LayoutCommunityMapRouteImport } from './routes/_layout/community-map'
 import { Route as LayoutAdminRouteImport } from './routes/_layout/admin'
 
 const SignupRoute = SignupRouteImport.update({
@@ -82,6 +83,11 @@ const LayoutDashboardRoute = LayoutDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => LayoutRoute,
 } as any)
+const LayoutCommunityMapRoute = LayoutCommunityMapRouteImport.update({
+  id: '/community-map',
+  path: '/community-map',
+  getParentRoute: () => LayoutRoute,
+} as any)
 const LayoutAdminRoute = LayoutAdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -95,6 +101,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/community-map': typeof LayoutCommunityMapRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/energy-bank': typeof LayoutEnergyBankRoute
   '/marketplace': typeof LayoutMarketplaceRoute
@@ -109,6 +116,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/admin': typeof LayoutAdminRoute
+  '/community-map': typeof LayoutCommunityMapRoute
   '/dashboard': typeof LayoutDashboardRoute
   '/energy-bank': typeof LayoutEnergyBankRoute
   '/marketplace': typeof LayoutMarketplaceRoute
@@ -125,6 +133,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/signup': typeof SignupRoute
   '/_layout/admin': typeof LayoutAdminRoute
+  '/_layout/community-map': typeof LayoutCommunityMapRoute
   '/_layout/dashboard': typeof LayoutDashboardRoute
   '/_layout/energy-bank': typeof LayoutEnergyBankRoute
   '/_layout/marketplace': typeof LayoutMarketplaceRoute
@@ -141,6 +150,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/community-map'
     | '/dashboard'
     | '/energy-bank'
     | '/marketplace'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/admin'
+    | '/community-map'
     | '/dashboard'
     | '/energy-bank'
     | '/marketplace'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/signup'
     | '/_layout/admin'
+    | '/_layout/community-map'
     | '/_layout/dashboard'
     | '/_layout/energy-bank'
     | '/_layout/marketplace'
@@ -273,6 +285,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LayoutDashboardRouteImport
       parentRoute: typeof LayoutRoute
     }
+    '/_layout/community-map': {
+      id: '/_layout/community-map'
+      path: '/community-map'
+      fullPath: '/community-map'
+      preLoaderRoute: typeof LayoutCommunityMapRouteImport
+      parentRoute: typeof LayoutRoute
+    }
     '/_layout/admin': {
       id: '/_layout/admin'
       path: '/admin'
@@ -285,6 +304,7 @@ declare module '@tanstack/react-router' {
 
 interface LayoutRouteChildren {
   LayoutAdminRoute: typeof LayoutAdminRoute
+  LayoutCommunityMapRoute: typeof LayoutCommunityMapRoute
   LayoutDashboardRoute: typeof LayoutDashboardRoute
   LayoutEnergyBankRoute: typeof LayoutEnergyBankRoute
   LayoutMarketplaceRoute: typeof LayoutMarketplaceRoute
@@ -295,6 +315,7 @@ interface LayoutRouteChildren {
 
 const LayoutRouteChildren: LayoutRouteChildren = {
   LayoutAdminRoute: LayoutAdminRoute,
+  LayoutCommunityMapRoute: LayoutCommunityMapRoute,
   LayoutDashboardRoute: LayoutDashboardRoute,
   LayoutEnergyBankRoute: LayoutEnergyBankRoute,
   LayoutMarketplaceRoute: LayoutMarketplaceRoute,

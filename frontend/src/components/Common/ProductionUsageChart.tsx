@@ -12,7 +12,7 @@ import {
 
 import type { EnergyReadingPublic } from "@/client"
 
-// Tokens from index.css — primary (violet) for solar production, solar
+// Tokens from index.css — primary (teal) for solar production, solar
 // (warm accent) for household usage, matching the EnerGong design system's
 // energy-chart color language across the app.
 const SOLAR_COLOR = "var(--primary)"

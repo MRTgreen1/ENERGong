@@ -44,6 +44,7 @@ from app.services.energy_provider.mock_provider import (
     DEMO_COMMERCIAL_USER_ID,
     DEMO_INDUSTRIAL_USER_ID,
     DEMO_SOLAR_USER_ID,
+    DEMO_WOMBARRA_USER_ID,
 )
 from app.services.pricing import get_reference_price
 
@@ -64,7 +65,7 @@ POSTCODE_ENERGY_STATS_JSON = (
     Path(__file__).parent / "seed" / "postcode_energy_stats.json"
 )
 
-# Every demo listing sits in the same suburb; the buyer/industrial personas
+# Most demo listings sit in Wollongong (2500); the buyer/industrial personas
 # (postcode 2530, Dapto's real postcode) never sell, so no listing postcode
 # is needed for them — their Community Profile still records it, though
 # (see `_seed_profile_if_none`). 2530 is also one of the 19 postcodes in the
@@ -74,6 +75,14 @@ _POSTCODE_WOLLONGONG = "2500"
 _SUBURB_WOLLONGONG = "Wollongong"
 _POSTCODE_DAPTO = "2530"
 _SUBURB_DAPTO = "Dapto"
+
+# Wombarra — covers the area the Community Energy Map's extracted source
+# data (data/wombarra.html) is drawn from. Also one of the 19 postcodes in
+# the imported Wollongong LGA dataset, so this persona gets real Local
+# Energy Context too, and their listing gives the map's "EnerGong live
+# data" panel something non-empty to show.
+_POSTCODE_WOMBARRA = "2515"
+_SUBURB_WOMBARRA = "Wombarra"
 
 
 def _get_or_create_demo_user(
@@ -396,6 +405,12 @@ def seed_demo_data(session: Session) -> None:
         email="demo-industrial@example.com",
         full_name="Wollongong Industry",
     )
+    wombarra = _get_or_create_demo_user(
+        session,
+        user_id=DEMO_WOMBARRA_USER_ID,
+        email="demo-wombarra@example.com",
+        full_name="Wombarra Community Solar",
+    )
     if crud.get_user_by_email(session=session, email="ngo@example.com") is None:
         crud.create_user(
             session=session,
@@ -466,6 +481,17 @@ def seed_demo_data(session: Session) -> None:
         has_battery=False,
         willing_to_share_energy=False,
     )
+    _seed_profile_if_none(
+        session,
+        user_id=wombarra.id,
+        postcode=_POSTCODE_WOMBARRA,
+        suburb=_SUBURB_WOMBARRA,
+        housing_type=HousingType.HOUSE,
+        energy_source=EnergySourceType.SOLAR,
+        has_rooftop_solar=True,
+        has_battery=False,
+        willing_to_share_energy=True,
+    )
 
     # Battery state: 13.5 kWh capacity isn't modeled (BatteryState only
     # tracks what's available to trade), so we seed straight to ~9.0 stored
@@ -508,6 +534,14 @@ def seed_demo_data(session: Session) -> None:
         price_per_kwh=Decimal("0.10"),
         peer_type=PeerType.COMMERCIAL,
         postcode=_POSTCODE_WOLLONGONG,
+    )
+    _seed_listing_if_none(
+        session,
+        seller_id=wombarra.id,
+        amount_kwh=Decimal("4.0"),
+        price_per_kwh=Decimal("0.11"),
+        peer_type=PeerType.RESIDENTIAL,
+        postcode=_POSTCODE_WOMBARRA,
     )
 
     if not crud_energy_bank.list_requests_for_user(session=session, user_id=buyer.id):
@@ -555,6 +589,14 @@ def seed_demo_data(session: Session) -> None:
         daily_usage_kwh=Decimal("60.0"),
         has_solar=False,
         rng_seed=4,
+    )
+    _seed_readings_if_none(
+        session,
+        user_id=wombarra.id,
+        daily_generation_kwh=Decimal("9.0"),
+        daily_usage_kwh=Decimal("3.5"),
+        has_solar=True,
+        rng_seed=5,
     )
 
 
