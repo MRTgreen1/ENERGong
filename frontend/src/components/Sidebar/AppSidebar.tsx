@@ -67,9 +67,6 @@ export function AppSidebar() {
         <RouterLink to="/dashboard">
           <Logo variant="responsive" asLink={false} />
         </RouterLink>
-        <p className="px-0.5 text-[10px] font-bold tracking-[0.18em] text-muted-foreground group-data-[collapsible=icon]:hidden">
-          WOLLONGONG COMMUNITY
-        </p>
       </SidebarHeader>
       <SidebarContent>
         <Main items={items} />

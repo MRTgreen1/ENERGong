@@ -59,6 +59,7 @@ export function Main({ items }: MainProps) {
                     />
                     <span
                       className={cn(
+                        "group-data-[collapsible=icon]:hidden",
                         !isActive && "text-sidebar-foreground font-normal",
                       )}
                     >
